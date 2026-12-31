@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Ilm madari">
+ <defs>
+  <linearGradient id="ink" x1=".1" y1=".1" x2=".4" y2="1"><stop stop-color="#a1ffe4"/><stop offset="1" stop-color="#2dc7ae"/></linearGradient>
+ </defs>
+ <path fill="none" stroke="#1ab49f" stroke-width="4.5" stroke-linecap="round" d="M13 46C-1 48 4 28 23 18M55 11C83 8 74 29 62 38"/>
+ <path fill="#ffc56e" d="M40 2Q42 16 54 18Q42 20 40 34Q38 20 26 18Q38 16 40 2Z"/>
+ <path fill="url(#ink)" d="M13 29Q30 31 37 41V62Q30 54 13 51ZM67 29Q50 31 43 41V62Q50 54 67 51Z"/>
+ <path fill="#13bca7" d="M4 40L9 42V56Q27 58 40 70Q53 58 71 56V42L76 40V62Q57 62 40 78Q23 62 4 62Z"/>
+</svg>

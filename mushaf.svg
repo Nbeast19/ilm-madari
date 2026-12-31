@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 156" fill="none">
+ <defs>
+  <linearGradient id="paper" x1="0" x2="1"><stop stop-color="#f9dfad"/><stop offset=".27" stop-color="#fffae6"/><stop offset=".7" stop-color="#fff9e4"/><stop offset="1" stop-color="#efcd90"/></linearGradient>
+  <g id="side">
+   <path fill="#154940" stroke="#ebbc70" stroke-width="3" d="M5 57L95 86L100 149Q55 125 5 137Z"/>
+   <path fill="#e7cc9d" stroke="#956839" d="M11 48L100 75V142Q58 119 11 129Z"/>
+   <path fill="url(#paper)" stroke="#c59755" d="M17 36Q60 31 100 60V141Q63 112 17 121Z"/>
+   <path stroke="#c99140" stroke-width="2" d="M24 44Q60 40 92 62V126Q60 107 24 113Z"/>
+   <path stroke="#ba945c" stroke-width="2.4" stroke-linecap="round" d="M34 56Q59 54 82 69M34 67Q59 65 82 80M34 78Q59 76 82 91M34 89Q59 87 82 102M34 100Q59 98 82 113"/>
+   <path fill="#d49132" d="M19 38L30 42L24 49Z M19 119L30 112L24 106Z"/>
+  </g>
+ </defs>
+ <path fill="#ffdc8a" d="M100 0Q102 19 119 21Q102 23 100 43Q98 23 81 21Q98 19 100 0Z"/>
+ <path d="M74 17Q36 11 36 36M126 17Q164 11 164 36" stroke="#ffda8d" stroke-width="2.5"/>
+ <use href="#side"/><use href="#side" transform="translate(200 0) scale(-1 1)"/>
+</svg>
