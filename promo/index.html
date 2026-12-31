@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ilm madari · Mac, Android, iPhone</title>
+<meta property="og:title" content="Ilm madari"><meta name="description" content="Seven planets. Six Hadith collections. Your own notebook."><meta property="og:image" content="https://nbeast19.github.io/ilm-madari/promo/cover.png">
+<link rel="icon" href="../belgi.svg">
+<style>
+@font-face{font-family:F;src:url(../fonts/fraunces.ttf)}
+@font-face{font-family:M;src:url(../fonts/manrope.ttf)}
+@font-face{font-family:R;src:url(../fonts/readex-ar.woff2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#091224;color:#f8faff;font:500 18px/1.66 M,R,sans-serif}
+body:before{content:'';position:absolute;inset:0 0 auto;height:1000px;background:linear-gradient(0deg,#091224,transparent 55%,#09122490),linear-gradient(90deg,#091224 4%,#09122433),url(../space/andromeda.jpg) center/cover;z-index:-2}
+body:after{content:'';position:absolute;inset:0 0 auto;height:930px;opacity:.43;background:url(../space/stars.svg);z-index:-1}
+header,footer,.intro,section{width:min(1120px,90vw);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:28px}
+header{padding:25px 0}
+footer{border-top:1px solid #334456;padding:30px 0 60px}
+a{color:#9cf8e5;text-decoration:none}
+.brand{font:600 31px F,R;letter-spacing:-1px;color:white}
+.brand img{width:46px;vertical-align:middle;margin-inline-end:12px}
+nav,.buttons{display:flex;gap:8px;flex-wrap:wrap}
+button,.cta{background:#233044;border:0;border-radius:100px;color:#e4edff;display:inline-flex;align-items:center;justify-content:center;font:750 15px M,R;padding:15px 24px;cursor:pointer}
+nav button{padding:8px 14px}
+button[aria-pressed=true],#copy{background:#80edd6;color:#0a2337}
+.cta:first-child{background:#ffdb99;color:#172437}
+a:hover,button:hover{filter:brightness(1.15)}
+.intro{min-height:680px;padding:44px 0 74px}
+.intro>div{width:61%}
+h1,h2{font:500 clamp(48px,6vw,90px)/1.08 F,R;letter-spacing:-.045em;margin:.3em 0}
+html[lang=ar] :is(h1,h2,.brand){letter-spacing:0;line-height:1.49}
+h2{font-size:clamp(32px,3.8vw,54px)}
+em{font-style:normal;color:#ffda94}
+p{color:#c7d4e3;max-width:600px;margin:18px 0 30px}
+strong{font-size:14px;color:#91e9d7;font-weight:800}
+video{display:block;width:min(36%,350px);aspect-ratio:9/16;border:1px solid #607890;border-radius:30px;box-shadow:0 18px 64px #030613aa;background:#0d192e}
+section{padding-block:58px;border-top:1px solid #32425b}
+section>img{width:190px;padding:17px;border-radius:16px;background:white}
+#mac{align-items:start;flex-direction:column;gap:10px}
+#mac p{margin:0 0 6px}
+pre{background:#15253a;padding:23px;white-space:pre-wrap;overflow-wrap:anywhere;color:#b7e8dc;border-radius:16px;font:15px/1.6 Menlo,monospace;width:100%}
+@media(max-width:740px){.intro,section{flex-direction:column;gap:32px}.intro>div{width:100%}.intro{padding-top:18px}video{width:min(340px,100%)}.brand{font-size:21px}.brand img{width:32px;margin-inline-end:6px}nav{gap:3px}nav button{padding:7px 9px;font-size:13px}header{gap:5px}.buttons a{flex:auto;font-size:14px;padding:14px}.intro h1{font-size:clamp(44px,10vw,60px)}section{align-items:start;padding-block:40px}header,footer{flex-wrap:wrap;font-size:14px}}
+</style></head>
+<body>
+<header><a class="brand" href="../"><img src="../belgi.svg" alt="">Ilm madari</a><nav dir="ltr"><button data-l="en">EN</button><button data-l="uz">UZ</button><button data-l="ar">عربي</button></nav></header>
+<div class="intro"><div><strong>MAC &nbsp; · &nbsp; ANDROID &nbsp; · &nbsp; iPHONE</strong><h1 id="hero"></h1><p id="lead"></p><div class="buttons"><a id="start" class="cta" href="../"></a><a id="install" class="cta" href="#mac"></a></div></div>
+<video src="ilm-madari.mp4" controls playsinline muted poster="poster.jpg" preload="none" aria-label="Ilm madari · O‘zbekcha"></video></div>
+<section><div><h2 id="phone"></h2><p id="ios"></p><p id="android"></p><a id="launch" href="../"></a></div><img src="qr.png" alt="QR"></section>
+<section id="mac"><h2 id="macTitle"></h2><p id="instructions"></p>
+<pre dir="ltr" id="cmd">work=$(mktemp -d) &amp;&amp;
+git clone --depth 1 https://github.com/Nbeast19/ilm-madari.git "$work/ilm-madari" &amp;&amp;
+bash "$work/ilm-madari/mac/install.command"</pre>
+<button id="copy"></button><a href="https://github.com/Nbeast19/ilm-madari/tree/main/mac" id="source"></a></section>
+<footer><a class="brand" href="../"><img src="../belgi.svg" alt="">Ilm madari</a><a href="https://github.com/Nbeast19/ilm-madari">GitHub ↗</a><a href="../#manba" id="credits"></a></footer>
+<script>
+const texts={
+en:['Start with<br><em>one verse.</em>','Read 114 surahs. Choose a planet to practise recitation or memorisation. Explore the six Hadith collections, follow connections between 7,160 narrators and keep your own notes.','Open the library →','Install on Mac','Take the library with you','On iPhone, open the library in Safari. Tap Share, then Add to Home Screen. Enable Open as Web App if shown and tap Add.','On Android, open the library in Chrome. Tap ⋮, then Install app or Add to Home screen. Open the app menu to save the books for offline reading.','Open the library on this device →','Ilm madari for Mac','On macOS 13 or later, run these commands in Terminal. Apple Command Line Tools are required. The installer builds the app locally, tests it and saves it in your Applications folder with all 151 PDFs.','Copy commands','Copied','Review installer ↗','Sources'],
+uz:['Bir oyatdan<br><em>boshlang.</em>','114 surani o‘qing. Tajvid yoki yodlash uchun sayyorani tanlang. Olti hadis kitobidagi rivoyatlarni izlang, 7 160 roviy o‘rtasidagi bog‘lanishlarni ko‘ring va qayd yozing.','Kutubxonani ochish →','Mac’ga o‘rnatish','Kutubxona yoningizda','iPhone’da kutubxonani Safari orqali oching. Ulashish → Bosh ekranga qo‘shish tugmasini bosing. Ko‘rinsa, “Veb-ilova sifatida ochish”ni yoqing va Qo‘shish tugmasini bosing.','Android’da kutubxonani Chrome orqali oching. ⋮ → Ilovani o‘rnatish yoki Bosh ekranga qo‘shish tugmasini bosing. Kitoblarni oflayn saqlash uchun ilova menyusini oching.','Shu qurilmada ochish →','Mac uchun Ilm madari','macOS 13 yoki yangiroq tizimda buyruqlarni Terminal orqali ishga tushiring. Apple Command Line Tools kerak. Dastur shu Mac’da yig‘iladi, sinovdan o‘tadi va 151 ta PDF bilan shaxsiy Applications papkangizga o‘rnatiladi.','Buyruqlarni nusxalash','Nusxalandi','O‘rnatuvchi kodini ko‘rish ↗','Manbalar'],
+ar:['ابدأ<br><em>بآية واحدة.</em>','اقرأ سور القرآن الـ١١٤، واختر كوكبًا للتجويد أو الحفظ. ابحث في كتب الحديث الستة، وتتبع الصلات بين ٧١٦٠ راويًا ودوّن ملاحظاتك.','افتح المكتبة ←','التثبيت على ماك','المكتبة معك أينما ذهبت','على آيفون افتح المكتبة في سفاري، واختر مشاركة ثم إضافة إلى الشاشة الرئيسية. فعّل الفتح كتطبيق ويب إن ظهر واضغط إضافة.','على أندرويد افتح المكتبة في كروم، واضغط ⋮ ثم تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية. احفظ الكتب من قائمة التطبيق للقراءة دون إنترنت.','افتح المكتبة على هذا الجهاز ←','مدار العلم على ماك','استخدم الأوامر التالية في الطرفية على macOS 13 أو أحدث مع أدوات سطر الأوامر من Apple. يُبنى التطبيق محليًا ويُختبر ثم يُثبت مع ١٥١ ملفًا في مجلد التطبيقات الخاص بك.','نسخ الأوامر','تم النسخ','مراجعة كود التثبيت ↗','المصادر']}
+let lang='en'
+try{lang=JSON.parse(localStorage.getItem('ilm.1')).lang||'en'}catch{}
+const get=id=>document.getElementById(id)
+function show(l){
+ lang=Object.hasOwn(texts,l)?l:'en'
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'
+ const v=texts[lang]
+ ;['hero','lead','start','install','phone','ios','android','launch','macTitle','instructions','copy','','source','credits'].forEach((id,i)=>{if(id)get(id).innerHTML=v[i]})
+ document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang))
+}
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{show(b.dataset.l);try{const s=JSON.parse(localStorage.getItem('ilm.1')||'{}');s.lang=lang;localStorage.setItem('ilm.1',JSON.stringify(s))}catch{}})
+get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(get('cmd').textContent);get('copy').textContent=texts[lang][11]}catch{const r=document.createRange();r.selectNodeContents(get('cmd'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}}
+show(lang)
+</script></body></html>
