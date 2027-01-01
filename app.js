@@ -39,7 +39,7 @@ const many=(n,s,p,u,a)=>fmt(n)+' '+t(n===1?s:p,u,a)
 const homeTitle=()=>t('Home','Bosh sahifa','الرئيسية')
 const qTitle=()=>t('Quran','Qur’on','القرآن')
 const hTitle=()=>t('Hadith','Hadis','الحديث')
-const libraryTitle=()=>t('The six books','Olti hadis kitobi','الكتب الستة')
+const libraryTitle=()=>t('Hadith library','Hadis kutubxonasi','مكتبة الحديث')
 const webTitle=()=>t('Narrator network','Roviylar tarmog‘i','شبكة الرواة')
 const nbTitle=()=>t('Notebook','Daftarim','دفتري')
 const srcTitle=()=>t('Sources and notes','Manbalar va izohlar','المصادر والملاحظات')
@@ -60,8 +60,9 @@ function apply(){
  $('#theme').ariaLabel=theme;$('#theme').title=theme
 }
 function header(type){
- const links=[['bosh',homeTitle(),'home'],['falak',project(1)[0],'orbit'],['quron',qTitle(),'book'],['hadis',libraryTitle(),'pages'],['tarmoq',webTitle(),'web'],['dars',project(2)[0],'file'],['daftar',nbTitle(),'star'],['izlash',searchTitle(),'search']]
+ const links=[['bosh',homeTitle(),'home'],['falak',project(1)[0],'orbit'],['quron',qTitle(),'book'],['hadis',libraryTitle(),'pages'],['imom',imamTitle(),'star'],['safar',journeyTitle(),'orbit'],['tarmoq',webTitle(),'web'],['dars',project(2)[0],'file'],['daftar',nbTitle(),'star'],['izlash',searchTitle(),'search']]
  const name=t('Ilm madari','Ilm madari','مدار العلم')
+ window.webkit?.messageHandlers?.ilmLanguage?.postMessage(lang)
  document.title=name+' · '+(links.find(x=>x[0]===type)?.[1]||({izlash:searchTitle(),manba:srcTitle(),dars:project(2)[0],falak:project(1)[0]})[type]||t('Ilm madari','Ilm madari','مدار العلم'))
  $('#top').innerHTML=`<a class="logo" href="#bosh"><img src="belgi.svg" width="32" height="32" alt="">${name}</a>
  <button id="menu" aria-controls="sitenav" aria-expanded="false" aria-label="${t('Menu','Menyu','القائمة')}">${icon('menu')}</button><nav id="sitenav">${links.map(([k,v,symbol])=>`<a class="${(type===k||(k==='falak'&&type==='tool'))?'on':''}" href="#${k}">${icon(symbol)}<span>${v}</span></a>`).join('')}</nav>
@@ -87,7 +88,7 @@ function header(type){
 }
 const cache={}
 function data(k){
- if(!/^(quran|network|words|similar|tajweed|qiraat|bukhari|muslim|tirmidhi|nasai|abudawud|ibnmajah)$/.test(k))return Promise.reject(new Error('Invalid dataset'))
+ if(!/^(quran|network2|travel|words|similar|tajweed|qiraat|bukhari|muslim|tirmidhi|nasai|abudawud|ibnmajah)$/.test(k))return Promise.reject(new Error('Invalid dataset'))
  if(ilmData[k])return Promise.resolve(ilmData[k])
  return cache[k]??=new Promise((ok,bad)=>{
  const el=document.createElement('script')
@@ -99,7 +100,8 @@ function data(k){
 }
 const key=(i,n)=>i<0?'quron/'+n:'hadis/'+i
 function title(id){
- const [type,i,n]=id.split('/')
+ const [type,i,n,no]=id.split('/')
+ if(type==='kitob'&&atlas.b[+i])return volumeLabel(i,n,no)
  return type==='quron'?(n?suraName(i-1)+' · '+t('Verse '+n,n+'-oyat','الآية '+fmt(n)):t('Surah '+suraName(i-1),suraName(i-1)+' surasi','سورة '+suraName(i-1))):bookName(+i)+(n?' · '+t('No. ','№ ','رقم ')+n:'')
 }
 const link=(id,label,detail='')=>`<a class="row" href="#${id}"><span>${esc(label)}${detail?'<small>'+esc(detail)+'</small>':''}</span>${icon('next')}</a>`
@@ -110,7 +112,7 @@ const searchBox=(hint,value='')=>`<label class="field">${icon('search')}<input i
 const matchSura=(i,term)=>String(i+1)===term||[suras[i][0],...suras[i][2],ilmData.names.en[i],ilmData.names.ar[i]].some(x=>norm(x).includes(term))
 const notFound=()=>t('This number is missing from the source.','Bu raqam manbada yo‘q.','هذا الرقم غير موجود في المصدر.')
 function library(q){
- main.innerHTML=back(q?'falak':'bosh',q?project(1)[0]:homeTitle())+'<h1>'+(q?qTitle():libraryTitle())+'</h1>'+
+ main.innerHTML=back(q?'falak':'bosh',q?project(1)[0]:homeTitle())+'<h1>'+(q?qTitle():legacyTitle())+'</h1>'+
  (q?searchBox(t('Surah name or number','Sura nomi yoki raqami','اسم السورة أو رقمها')):`<a href="#tarmoq" class="action">${icon("web")} ${webTitle()} ${icon("next")}</a><p>${t('Numbering varies by edition. Check the source before quoting.','Raqamlar nashrga qarab farqlanadi. Iqtibosdan oldin manbani tekshiring.','يختلف الترقيم بحسب الطبعة. راجع المصدر قبل النقل.')}</p>`)+
  '<div class="grid" id="list"></div><p>'+t('Arabic text','Arabcha matn','النص العربي')+' · '+source(q)+'</p>'
  function list(){
@@ -144,7 +146,7 @@ async function reader(q,i,n,run){
  const current=id+'/'+arr[index][0],limit=q?15:6
  state.last=current;save()
  const num=q?t('Verse','Oyat','الآية'):hTitle()
- main.innerHTML=back(q?'quron':'hadis',q?t('Surahs','Suralar','السور'):libraryTitle())+`<h1>${title(id)}</h1>
+ main.innerHTML=back(q?'quron':'avval',q?t('Surahs','Suralar','السور'):legacyTitle())+`<h1>${title(id)}</h1>
  <div class="controls"><form><input id="number" aria-label="${num}" inputmode="decimal" required placeholder="${num} №"><button>${t('Go','O‘tish','انتقل')}</button></form>
  <div><button id="down" aria-label="${t('Smaller text','Matnni kichraytirish','تصغير الخط')}">A−</button><button id="up" aria-label="${t('Larger text','Matnni kattalashtirish','تكبير الخط')}">A+</button></div></div>
  <p class="credit">${source(q)} &nbsp; · &nbsp; <a href="#izlash/${book}">${t('Search this collection','Shu to‘plamda izlash','بحث في هذا الكتاب')}</a> · <a href="#${q?'falak':'tarmoq'}">${q?project(1)[0]:webTitle()}</a></p>
@@ -243,9 +245,14 @@ async function route(keep=false){
  try{
  if(type==='quron'&&Number.isInteger(+i)&&suras[Number(i)-1])await reader(true,Number(i),n,run)
  else if(type==='hadis'&&Number.isInteger(+i)&&books[Number(i)])await reader(false,Number(i),n,run)
- else if(type==='quron'||type==='hadis')library(type==='quron')
- else if(type==='izlash')await search(i,decodeURIComponent(n||''),run)
- else if(type==='tarmoq'){await prepareGraph();if(run===version)network()}
+ else if(type==='hadis')collectionsPage()
+ else if(type==='quron'||type==='avval')library(type==='quron')
+ else if(type==='joy'||type==='davr')await geography(type==='davr',i,run)
+ else if(type==='imom')imams(i)
+ else if(type==='safar')await journeys(i,n,run)
+ else if(type==='kitob')await volume(i,n,run)
+ else if(type==='izlash')await (books.some(b=>b[0]===i)?search:queryAtlas)(i||'all',decodeURIComponent(n||''),run)
+ else if(type==='tarmoq'){await prepareGraph();if(run===version){if(!keep&&i&&nodeIndex.has(+i)){view=newView();view.pick=nodeIndex.get(+i);view.query=nameAt(view.pick);view.stack=[{i:view.pick}]}network()}}
  else if(type==='falak'){main.innerHTML=back('bosh',homeTitle())+sky()}
  else if(type==='tool')await study(i,run)
  else if(type==='dars')notes()

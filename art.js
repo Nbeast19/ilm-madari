@@ -1,9 +1,9 @@
 'use strict'
 function project(i){
  return [
- [t('Hadith Orbits','Hadis madarlari','مدارات الحديث'),t('An interactive guide to the six collections','Olti hadis kitobi bo‘yicha interaktiv qo‘llanma','تجربة تفاعلية للحديث'),
- t('Explore the six books of hadith. Select a narrator to see their teachers, students and chains of transmission.','Olti kitobdan hadis o‘qing. Roviyni tanlab, ustozlari, shogirdlari va rivoyat yo‘llarini ko‘ring.','افتح أحاديث الكتب الستة، وتتبع شبكة الرواة. اضغط على أي راوٍ لترى شيوخه وتلاميذه وطرق الرواية.'),
- many(7160,'narrator','narrators','roviy','راويًا'),many(26461,'link','links','bog‘lanish','صلة'),t('Explore the network','Tarmoqni ochish','ادخل مدارات الحديث'),'tarmoq'],
+ [t('Hadith Orbits','Hadis madarlari','مدارات الحديث'),t('An interactive guide to 37 collections','37 hadis kitobi bo‘yicha interaktiv qo‘llanma','تجربة تفاعلية للحديث'),
+ t('Explore 37 books of hadith. Select a narrator to see their teachers, students and chains of transmission.','37 kitobdan hadis o‘qing. Roviyni tanlab, ustozlari, shogirdlari va rivoyat yo‘llarini ko‘ring.','افتح أحاديث الكتب السبعة والثلاثين، وتتبع شبكة الرواة. اضغط على أي راوٍ لترى شيوخه وتلاميذه وطرق الرواية.'),
+ many(12841,'narrator','narrators','roviy','راويًا'),many(46513,'link','links','bog‘lanish','صلة'),t('Explore the network','Tarmoqni ochish','ادخل مدارات الحديث'),'tarmoq'],
  [t('Quran Orbits','Qur’on madarlari','مدارات القرآن'),t('An interactive guide to the Quran','Qur’on bo‘yicha interaktiv qo‘llanma','تجربة تفاعلية للقرآن'),
  t('Open the Quran or choose a planet to study tajwid, compare readings and practise memorisation.','Mushafni oching yoki sayyorani tanlab, qiroatlar, tajvid, so‘z ildizlari va o‘xshash oyatlarni o‘rganing.','اختر كوكبًا لاستكشاف القراءات والتجويد ومعجم القرآن والمتشابهات، أو راجع ما حفظت.'),
  many(114,'surah','surahs','sura','سورة'),many(6236,'verse','verses','oyat','آية'),t('Enter Quran Orbits','Mushafga kirish','ادخل المدارات'),'falak'],

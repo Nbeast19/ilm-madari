@@ -10,6 +10,7 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
     func applicationDidFinishLaunching(_ notification: Notification) {
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "ilmCopy")
+        config.userContentController.add(self, name: "ilmLanguage")
         if testing { config.websiteDataStore = .nonPersistent() }
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
@@ -60,6 +61,23 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
     }
     func userContentController(_ controller: WKUserContentController,didReceive message:WKScriptMessage){
         guard message.frameInfo.isMainFrame,let url=message.frameInfo.request.url,local(url),let text=message.body as? String else{return}
+        if message.name == "ilmLanguage" {
+            let labels = text == "uz" ? ["Ilm madaridan chiqish","Tahrir","Bekor qilish","Kesish","Nusxa olish","Joylash","Hammasini tanlash","Ko‘rinish","Kutubxona","Orqaga","Oldinga","Qidiruv","Yangilash","Yopish"] :
+                text == "ar" ? ["إنهاء مدار العلم","تحرير","تراجع","قص","نسخ","لصق","تحديد الكل","عرض","المكتبة","رجوع","تقدم","بحث","إعادة التحميل","إغلاق"] :
+                ["Quit Ilm madari","Edit","Undo","Cut","Copy","Paste","Select All","View","Library","Back","Forward","Search","Reload","Close"]
+            if let bar=NSApp.mainMenu,bar.items.count>=3 {
+                bar.items[0].submenu?.items.first?.title=labels[0]
+                for (idx,start) in [(1,1),(2,7)] {
+                    bar.items[idx].title=labels[start]
+                    bar.items[idx].submenu?.title=labels[start]
+                    for (i,item) in (bar.items[idx].submenu?.items ?? []).enumerated() where i < (idx==1 ? 5:6) {
+                        item.title=labels[start+1+i]
+                    }
+                }
+            }
+            return
+        }
+        guard message.name=="ilmCopy" else{return}
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text,forType:.string)
     }
@@ -91,8 +109,21 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         location.hash='tarmoq'
         await waitFor('#web')
         const n=document.querySelector('#caption').innerText
+        location.hash='tarmoq/3320'
+        await waitFor('#refs summary')
+        const netSize=people.length
+        if(atlas.total!==280404||atlas.chains!==299553||netSize!==12841 || graph.e.length!==46513*4)throw Error('Graph incomplete')
+        location.hash='imom'
+        await waitFor('#authorList a')
+        if(document.querySelectorAll('#authorList a').length!==27)throw Error('Imams')
+        location.hash='safar/484'
+        await waitFor('#citycard')
+        location.hash='kitob/6/14'
+        await waitFor('.chain')
+        location.hash='izlash/smart/namoz'
+        await waitFor('#found article')
         location.hash='quron/2/255'
-        await waitFor('article')
+        await waitFor('#rquron-2-255')
         document.querySelector('article .mark').click()
         location.hash='daftar'
         await waitFor('.entry')
@@ -102,7 +133,7 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         await waitFor('#list a')
         const pdf=document.querySelectorAll('#list a').length
         if(planets!==7||pdf!==151||!n.length)throw Error('Incomplete')
-        return [planets,n,pdf].join(' / ')
+        return [planets,n,pdf,atlas.total,netSize].join(' / ')
         """
         web.callAsyncJavaScript(check,arguments:[:],in:nil,in:.page){ result in
             switch result {

@@ -1,6 +1,6 @@
 {
  "id":"./","name":"Ilm madari","short_name":"Ilm madari",
- "description":"Read the Quran, explore six Hadith collections and follow narrator connections.",
+ "description":"Read the Quran, explore 37 Hadith collections and follow narrator connections.",
  "start_url":"./","scope":"./","display":"standalone",
  "background_color":"#f7f5ef","theme_color":"#174f47",
  "icons":[

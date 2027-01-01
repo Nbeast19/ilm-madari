@@ -4,7 +4,7 @@
 
 [Open the library](https://nbeast19.github.io/ilm-madari/) · [Install on your device](https://nbeast19.github.io/ilm-madari/promo/) · [16-second introduction in Uzbek](https://nbeast19.github.io/ilm-madari/promo/ilm-madari.mp4) · [Sources](MANBALAR.md)
 
-Read 114 surahs and six Hadith collections. Explore a graph of 7,160 narrators, compare readings, save bookmarks and write notes. English is the default interface. Select **UZ** or **عربي** to switch. The Quran and Hadith texts remain in Arabic. The original lessons are in Arabic or English.
+Read 114 surahs and 37 Hadith collections. Explore a graph of 12,841 narrators, compare readings, save bookmarks and write notes. English is the default interface. Select **UZ** or **عربي** to switch. The Quran and Hadith texts remain in Arabic. The original lessons are in Arabic or English.
 
 ## Install
 
@@ -44,3 +44,15 @@ Tarmoq turli rivoyatlardagi aloqalarni birlashtiradi. Ikki roviy orasidagi yo‘
 
 Serve this directory over localhost or HTTPS for service worker support. To check native build inputs, run `shasum -a 256 --check mac/checksums.sha256`. Update the checksums when changing those files. Increment the shell cache version in sw.js after changing the interface and update the data cache name in both sw.js and install.js when replacing the edition.
 
+
+## 2.0
+
+[37 books](https://nbeast19.github.io/ilm-madari/#hadis) · [27 authors](https://nbeast19.github.io/ilm-madari/#imom) · [Travel map](https://nbeast19.github.io/ilm-madari/#safar) · [Network](https://nbeast19.github.io/ilm-madari/#tarmoq)
+
+Tap a dense area of the graph, or press **Spread**. Select a name to see teachers, students, linked texts and recorded places. Filter by collection, era or grade. Select **Full network** to return. In 3D mode drag to rotate. Scroll or pinch to zoom.
+
+**O‘zbekcha.** Zich joyni bosing yoki **Yoyish**ni tanlang. Roviy nomini bossangiz ustozlari, shogirdlari, joylar va bog‘langan matnlar ochiladi. **Umumiy tarmoq** bilan xaritaga qayting. Daftar va avvalgi olti kitob nashri saqlangan.
+
+**العربية.** اضغط على تجمّع النقاط أو اختر «تفريق». اختر راويًا لرؤية شيوخه وتلاميذه والأماكن والنصوص المرتبطة به. للرجوع اختر «الشبكة كاملة». تبقى الملاحظات والنسخة السابقة متاحة.
+
+The 280,404 positions include repetitions. The 299,553 chains and the itineraries are study aids. Verify them before quoting. Search is local. Arabic texts stay in their original language. Data attribution and license details are in [MANBALAR.md](MANBALAR.md).
