@@ -252,7 +252,7 @@ async function route(keep=false){
  else if(type==='safar')await journeys(i,n,run)
  else if(type==='kitob')await volume(i,n,run)
  else if(type==='izlash')await (books.some(b=>b[0]===i)?search:queryAtlas)(i||'all',decodeURIComponent(n||''),run)
- else if(type==='tarmoq'){await prepareGraph();if(run===version){if(!keep&&i&&nodeIndex.has(+i)){view=newView();view.pick=nodeIndex.get(+i);view.query=nameAt(view.pick);view.stack=[{i:view.pick}]}network()}}
+ else if(type==='tarmoq'){await prepareGraph();if(run===version){if(!keep&&!i)view=newView();if(!keep&&i&&nodeIndex.has(+i)){view=newView();view.pick=nodeIndex.get(+i);view.query=nameAt(view.pick);view.stack=[]}network()}}
  else if(type==='falak'){main.innerHTML=back('bosh',homeTitle())+sky()}
  else if(type==='tool')await study(i,run)
  else if(type==='dars')notes()

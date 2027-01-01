@@ -49,10 +49,10 @@ Serve this directory over localhost or HTTPS for service worker support. To chec
 
 [37 books](https://nbeast19.github.io/ilm-madari/#hadis) · [27 authors](https://nbeast19.github.io/ilm-madari/#imom) · [Travel map](https://nbeast19.github.io/ilm-madari/#safar) · [Network](https://nbeast19.github.io/ilm-madari/#tarmoq)
 
-Tap a dense area of the graph, or press **Spread**. Select a name to see teachers, students, linked texts and recorded places. Filter by collection, era or grade. Select **Full network** to return. In 3D mode drag to rotate. Scroll or pinch to zoom.
+Select an imam to watch transmission links appear in stages, or a narrator to highlight teachers and students. Select a layer for a closer view. **Replay** repeats the animation. **Spread** zooms in. **List** and **Details** open only on request. Drag in 3D to rotate and pinch to zoom.
 
-**O‘zbekcha.** Zich joyni bosing yoki **Yoyish**ni tanlang. Roviy nomini bossangiz ustozlari, shogirdlari, joylar va bog‘langan matnlar ochiladi. **Umumiy tarmoq** bilan xaritaga qayting. Daftar va avvalgi olti kitob nashri saqlangan.
+**O‘zbekcha.** Imomni tanlasangiz, kitoblaridagi aloqalar bosqichma-bosqich chiziladi. Roviyni bossangiz, ustoz va shogirdlari ajraladi. Qatlamni tanlang yoki **Yoyish** bilan yaqinlashtiring. **Takrorlash** animatsiyani qayta boshlaydi. **Ro‘yxat** va **Batafsil** alohida ochiladi.
 
-**العربية.** اضغط على تجمّع النقاط أو اختر «تفريق». اختر راويًا لرؤية شيوخه وتلاميذه والأماكن والنصوص المرتبطة به. للرجوع اختر «الشبكة كاملة». تبقى الملاحظات والنسخة السابقة متاحة.
+**العربية.** اختر إمامًا لمشاهدة روابط كتبه بالتدريج، أو راويًا لتمييز شيوخه وتلاميذه. اضغط على الطبقة لتقريبها. «أعد الحركة» يكرّر العرض. لا تظهر القائمة والتفاصيل إلا عند طلبهما.
 
 The 280,404 positions include repetitions. The 299,553 chains and the itineraries are study aids. Verify them before quoting. Search is local. Arabic texts stay in their original language. Data attribution and license details are in [MANBALAR.md](MANBALAR.md).

@@ -1,4 +1,4 @@
-const SHELL='ilm-shell-2.0.0',FILES='ilm-files-v1'
+const SHELL='ilm-shell-2.0.1',FILES='ilm-files-v1'
 const scope=self.registration.scope
 const shell=['index.html','app.js','data/atlas.js','explore.css','explore.js','travel.js','library.js','install.js','network.js','extras.js','art.js','style.css','belgi.svg','mushaf.svg','manifest.webmanifest','data/catalog.js','data/names.js','data/notes.js',
  ...['180','192','512','maskable','graph-uz','graph-ar','graph-en'].map(x=>'icons/'+x+'.png'),

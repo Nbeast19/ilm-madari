@@ -23,7 +23,7 @@ function attachLens(v,cv,choose,paint,details){
  current=obj
  const {i,list}=obj
  pane.hidden=false;box.classList.add('inspecting')
- pane.innerHTML=`<div class="lbar">${stack.length>1?`<button data-back>${icon('back')}${t('Back','Orqaga','رجوع')}</button>`:''}<button data-close>${t('Full network','Umumiy tarmoq','الشبكة كاملة')} ×</button></div><div class="lbody"></div>`
+ pane.innerHTML=`<div class="lbar">${stack.length>1?`<button data-back>${icon('back')}${t('Back','Orqaga','رجوع')}</button>`:''}<button data-close>${t('Back to map','Xaritaga qaytish','العودة إلى الشبكة')} ×</button></div><div class="lbody"></div>`
  const body=$('.lbody')
  if(list){
   body.innerHTML=`<h2>${t('Nearby narrators','Yaqin nuqtalardagi roviylar','رواة متجاورون')} · ${fmt(list.length)}</h2><p>${t('Grouped by position on screen, not by transmission.','Nuqtalar ekrandagi yaqinligiga qarab guruhlandi.','التجميع حسب الموضع على الشاشة ولا يدل على الرواية.')}</p>${search()}<div class="pager2"><button id="nbPrev">${t('Previous','Oldingi','السابق')}</button><span id="nbPage"></span><button id="nbNext">${t('Next','Keyingi','التالي')}</button></div><div class="near"></div>`
@@ -81,18 +81,15 @@ function attachLens(v,cv,choose,paint,details){
  const prev=stack[stack.length-1]
  v.pick=prev.i??-1;v.query=v.pick>=0?nameAt(v.pick):'';$('#start').value=v.query;details();paint();show(prev,false)
  }
- function close(){hide();v.pick=-1;v.path=[];v.query='';$('#start').value='';$('#suggest').innerHTML='';details();paint();cv.focus({preventScroll:true})}
+ function close(){hide();cv.focus({preventScroll:true})}
  pane.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
- if(b.hasAttribute('data-go'))choose(+b.dataset.go)
+ if(b.hasAttribute('data-go')){hide();choose(+b.dataset.go)}
  if(b.hasAttribute('data-close'))close()
  if(b.hasAttribute('data-back'))backLens()
  }
  const key=e=>{if(e.key==='Escape'&&!pane.hidden){e.preventDefault();backLens()}}
  document.addEventListener('keydown',key)
- $('#spread').onclick=()=>{if(v.mode===2){v.mode=0;cleanup();network();requestAnimationFrame(()=>$('#spread').click());return}
- if(v.pick>=0)show({i:v.pick});else cluster(cv.clientWidth*.5,cv.clientHeight*.5,true)}
  $('#lines').onclick=e=>{v.lines=v.lines===false;e.currentTarget.ariaPressed=String(v.lines);paint()}
- $('#tilt').onclick=e=>{v.tilt=!v.tilt;v.z=1;v.x=v.y=0;e.currentTarget.ariaPressed=String(v.tilt);paint()}
  return {cluster,hide,focus:i=>show({i}),restore:()=>{if(stack.length)show(stack.at(-1),false)},dispose:()=>document.removeEventListener('keydown',key)}
 }

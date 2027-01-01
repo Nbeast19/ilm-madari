@@ -124,3 +124,41 @@
  .bars{height:200px}
 }
 @media(prefers-reduced-motion:reduce){.imam{transition:none}}
+
+/* Keep the graph visible while following transmissions. */
+.plot .ltools{z-index:1;max-width:calc(100% - 14px);inset-inline-start:7px;gap:5px}
+.plot .ltools button,.plot .caption button{min-height:34px;font-size:12px;padding:6px 10px}
+.plot .caption{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0;line-height:1.4}
+.plot .caption button{color:#e8ecfd;border:1px solid #47496c;background:#222644;white-space:nowrap}
+.plot .caption button:hover{border-color:#a4efd8}
+.plot #replay,.plot #tour{background:#ffe1a5;color:#282041;border:0}
+.plot .caption bdi{margin-inline-end:auto;color:#ffe1a5;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 70px;text-align:start}
+.plot .caption span{flex:1 1 150px;text-align:start}
+.plot .caption.focused{background:#191e36;border-radius:16px}
+.plot .heads button{min-width:0}
+.plot .zoom{padding:8px;gap:4px}
+#hover{z-index:2}
+@media(max-width:1150px){
+ .plot .caption{padding:6px;gap:5px}
+ .plot .caption button{padding:6px 8px}
+ .plot .caption.focused bdi{flex-basis:100%;text-align:center}
+ .plot .caption.focused{justify-content:center}
+}
+@media(max-width:660px){
+ .plot .ltools button{padding:5px 8px;gap:4px;min-height:36px}
+ .plot .caption{justify-content:center;padding:5px 8px}
+ .network .plot{height:clamp(670px,83svh,880px)}
+ .plot .caption button{min-height:36px}
+ .plot .caption span{font-size:11px}
+}
+@media(max-width:390px){
+ .plot #spread .ico{display:none}
+ .plot .ltools button{font-size:11.5px;padding:5px 7px}
+}
+
+
+body:has(.plot.expanded){overflow:hidden}
+.network .board .plot.expanded{position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.expanded .heads{display:none}
+#expand[aria-pressed=true]{color:#a4efd8;border-color:currentColor}
+@media (max-height:510px){.expanded .caption{grid-row:2;grid-column:2}.network .plot.expanded{grid-template-columns:auto 1fr}}

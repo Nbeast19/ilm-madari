@@ -110,6 +110,9 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         await waitFor('#web')
         const n=document.querySelector('#caption').innerText
         location.hash='tarmoq/3320'
+        await waitFor('#profile')
+        if(!document.querySelector('#lens').hidden)throw Error('Unexpected overlay')
+        document.querySelector('#profile').click()
         await waitFor('#refs summary')
         const netSize=people.length
         if(atlas.total!==280404||atlas.chains!==299553||netSize!==12841 || graph.e.length!==46513*4)throw Error('Graph incomplete')

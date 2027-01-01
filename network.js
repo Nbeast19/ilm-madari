@@ -34,97 +34,195 @@ const occurrences=(i,v)=>{
  for(let j=0;j<p[16].length;j+=2)if(p[16][j]===v.book||v.book===-3&&p[16][j]<9)val+=p[16][j+1]
  return val
 }
-function drawNet(canvas,v,mini=false){
- const r=canvas.getBoundingClientRect(),w=mini?canvas.clientWidth:r.width,h=mini?canvas.clientHeight:r.height
- if(w<1||h<1)return
- const scale=mini?2:Math.min(2,window.devicePixelRatio||1.5)
- canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+const clamp01=x=>Math.max(0,Math.min(1,x))
+const ease=x=>x*x*(3-2*x)
+const authorName=i=>{const k=graph.authors.indexOf(i);return k<0?nameAt(i):titleA(k)}
+const eraColors=['#ffd168','#f3b778','#b1e5f1','#81c7ff','#959df1','#b7a1e1','#ffce78']
+const hub=()=>t('Prophet ﷺ','Payg‘ambar ﷺ','النبي ﷺ')
+// A wave visits only directed teacher edges in the same collection.
+// Distances are visual steps through a union of reports, not a new isnad.
+function rays(v){
+ const root=v.pick,author=graph.authors.indexOf(root)
+ const edges=[],depth=new Map([[root,0]])
+ if(v.path.length){
+  v.path.forEach((i,k)=>{depth.set(i,k);if(k)edges.push([v.path[k-1],i,k-1,0,1])})
+ }else if(author<0){
+  for(const n of adjacency[root])if(enabled(n.i,v)&&edgeOn(n.mask,v)){
+   edges.push([root,n.i,0,n.student?2:1,n.weight]);depth.set(n.i,1)
+  }
+ }else{
+  const used=new Set()
+  for(const book of atlas.a[author][1]){
+   if(!edgeOn(2**book,v))continue
+   const queue=[root],steps=new Map([[root,0]])
+   for(let j=0;j<queue.length;j++){
+    const a=queue[j],k=steps.get(a)
+    for(const n of adjacency[a]){
+     const b=n.i
+     if(n.student||!bitOn(n.mask,book)||!enabled(b,v)||a===b)continue
+     if(!steps.has(b)){steps.set(b,k+1);queue.push(b)}
+     depth.set(b,Math.min(depth.get(b)??Infinity,k+1))
+     const id=a*people.length+b
+     if(!used.has(id)){edges.push([a,b,k,graph.n[b*4+3]===0?0:3,n.weight]);used.add(id)}
+    }
+   }
+  }
+  if(!edges.length)for(const n of adjacency[root])if(enabled(n.i,v)&&edgeOn(n.mask,v)){
+   edges.push([root,n.i,0,n.student?2:1,n.weight]);depth.set(n.i,1)
+  }
+ }
+ const levels=1+edges.reduce((m,e)=>Math.max(m,e[2]),0)
+ const duration=v.path.length?Math.min(4200,levels*580+360):author<0?1420:4200
+ return {root,author,edges,depth,levels,duration,labels:[...depth.keys()].sort((a,b)=>people[b][6]-people[a][6])}
+}
+function drawNet(canvas,v,flow=null,progress=1,fast=false){
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h)return
+ const ratio=Math.min(2,devicePixelRatio||1),W=Math.round(w*ratio),H=Math.round(h*ratio)
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  const g=canvas.getContext('2d')
- g.scale(scale,scale);if(!mini){
-  const bg=g.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.67)
-  bg.addColorStop(0,'#30294c');bg.addColorStop(.72,'#16192d');bg.addColorStop(1,'#101323')
-  g.fillStyle=bg;g.fillRect(0,0,w,h)
- }
- const cx=w*(.5+v.x),cy=h*(.5+v.y),rx=Math.max(70,(w-(mini?80:108))*.5)*v.z,ry=Math.max(55,h*.5-(mini?13:15))*v.z
- const co=Math.cos(v.angle||0),si=Math.sin(v.angle||0),elevation=v.pitch??.92,ce=Math.cos(elevation),se=Math.sin(elevation)
- const xs=new Float32Array(people.length),ys=new Float32Array(people.length)
- for(let i=0;i<people.length;i++){
- const x=graph.n[i*4+1]/1000,y=graph.n[i*4+2]/1000
- if(v.tilt){
- const depth=(graph.n[i*4+3]-3)*.116
- const yr=x*si+y*co, perspective=.89/(1-(yr*se-depth*ce)*.22)
- xs[i]=cx+rx*(x*co-y*si)*perspective
- ys[i]=cy+ry*(yr*ce+depth*se)*perspective
- }else{xs[i]=cx+rx*x;ys[i]=cy+ry*y}
- }
- const X=i=>xs[i],Y=i=>ys[i]
- const seen=people.map((_,i)=>enabled(i,v)),selected=v.pick>=0,hot=new Set([v.pick,...v.path])
- if(selected&&!v.path.length)for(const n of adjacency[v.pick])if(edgeOn(n.mask,v))hot.add(n.i)
- const labels=[]
- const line=(a,b,c,d)=>{g.moveTo(a,b);g.lineTo(c,d)}
- for(const [l,a,b] of v.tilt?[]:graph.b){
-  g.beginPath();g.ellipse(cx,cy,rx*b/graph.ra,ry*b/graph.ra,0,0,7);g.ellipse(cx,cy,rx*a/graph.ra,ry*a/graph.ra,0,0,7)
-  g.fillStyle=l===1?'#ffc84a35':l%2?'#59f8e410':'#5ceceb08';g.fill('evenodd')
- }
- const E=graph.e
- for(let s=v.lines===false?3:0;s<3;s++){
-  g.beginPath()
-  for(let k=0;k<E.length;k+=4){
-   const i=E[k],j=E[k+1],cnt=E[k+2]
-   if((cnt>=35?2:cnt>=5?1:0)!==s||!seen[i]||!seen[j]||!edgeOn(E[k+3],v))continue
-   if((X(i)<0&&X(j)<0)||(X(i)>w&&X(j)>w)||(Y(i)<0&&Y(j)<0)||(Y(i)>h&&Y(j)>h))continue
-   line(X(i),Y(i),X(j),Y(j))
+ g.setTransform(ratio,0,0,ratio,0,0)
+ const cx=w*(.5+v.x),cy=45+(h-57)*(.5)+h*v.y
+ const rx=Math.max(65,w*.5-(w<520?31:58))*v.z,ry=Math.max(55,(h-100)*.5)*v.z
+ const turn=v.angle||0,pitch=v.pitch??.92,mix=v.mix??Number(!!v.tilt)
+ const co=Math.cos(turn*mix),si=Math.sin(turn*mix),ce=Math.cos(pitch*mix),se=Math.sin(pitch*mix)
+ const key=[w,h,ratio,v.x,v.y,v.z,mix,turn,pitch,v.grade,v.book,v.era,v.lines,!!flow,v.band,fast].join('/')
+ let a=canvas.geo
+ if(a?.key!==key){
+  const xs=new Float32Array(people.length),ys=new Float32Array(people.length),seen=people.map((_,i)=>enabled(i,v))
+  const X=i=>xs[i],Y=i=>ys[i],band=i=>graph.n[i*4+3]
+  const project=(x,y,l)=>{
+   const depth=(l-3)*.116,yr=x*si+y*co,p=(1-.11*mix)/(1-(yr*se-depth*ce*mix)*.22)
+   return [cx+rx*(x*co-y*si)*p,cy+ry*(yr*ce+depth*se)*p]
   }
-  g.lineWidth=[.52,.76,1.04][s]*(mini?.58:1);g.strokeStyle=['#9691f1','#b1adff','#befffb'][s]
-  g.globalAlpha=[.035,.065,.12][s]*(selected?.12:1);g.stroke()
- }
- g.setLineDash([])
- if(selected){
-  g.globalAlpha=.9
-  for(const n of adjacency[v.pick]){
-   if(!seen[n.i]||!edgeOn(n.mask,v)||v.path.length)continue
-   g.strokeStyle=n.student?'#60eece':'#ffcf63';g.lineWidth=Math.min(3,.8+Math.sqrt(n.weight)*.09);g.beginPath();line(X(v.pick),Y(v.pick),X(n.i),Y(n.i));g.stroke()
+  for(let i=0;i<people.length;i++){
+   const pt=project(graph.n[i*4+1]/1000,graph.n[i*4+2]/1000,band(i))
+   xs[i]=pt[0];ys[i]=pt[1]
   }
-  if(v.path.length){g.strokeStyle='#ffe090';g.lineWidth=3;g.beginPath();v.path.forEach((i,k)=>k?g.lineTo(X(i),Y(i)):g.moveTo(X(i),Y(i)));g.stroke()}
+  const base=a?.base||document.createElement('canvas')
+  if(base.width!==W||base.height!==H){base.width=W;base.height=H}
+  const ctx=base.getContext('2d')
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.globalAlpha=1
+  const bg=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.66)
+  bg.addColorStop(0,'#282848');bg.addColorStop(.7,'#141a32');bg.addColorStop(1,'#0e1123')
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
+  for(let i=0;i<180;i++){ctx.fillStyle=i%7?'#c4dbff39':'#e7e9ff71';ctx.fillRect(w*((i*0.543789)%1),h*((i*i*.23141)%1),1,1)}
+  for(const [l,inner,outer] of graph.b){
+   ctx.beginPath()
+   for(const radius of [outer,inner]){
+    for(let k=0;k<=100;k++){
+     const angle=k*Math.PI/50,xy=project(Math.cos(angle)*radius/1000,Math.sin(angle)*radius/1000,l-1)
+     if(!k)ctx.moveTo(...xy);else ctx.lineTo(...xy)
+    }
+    ctx.closePath()
+   }
+   ctx.fillStyle=eraColors[l-1]+(v.band===l-1?'30':l===1?'19':'09');ctx.fill('evenodd')
+   ctx.strokeStyle=eraColors[l-1]+(v.band===l-1?'cb':'26');ctx.lineWidth=.7;ctx.stroke()
+  }
+  if(!flow&&v.lines!==false){
+   const E=graph.e,skip=fast?5:1
+   for(let s=0;s<3;s++){
+    ctx.beginPath()
+    for(let k=0;k<E.length;k+=4*skip){
+     const i=E[k],j=E[k+1],cnt=E[k+2]
+     if((cnt>=35?2:cnt>=5?1:0)!==s||!seen[i]||!seen[j]||!edgeOn(E[k+3],v))continue
+     if((X(i)<0&&X(j)<0)||(X(i)>w&&X(j)>w)||(Y(i)<0&&Y(j)<0)||(Y(i)>h&&Y(j)>h))continue
+     ctx.moveTo(X(i),Y(i));ctx.lineTo(X(j),Y(j))
+    }
+    ctx.lineWidth=[.4,.55,.75][s];ctx.strokeStyle=['#9995ef','#bdb6ff','#c7fffc'][s]
+    ctx.globalAlpha=[.038,.068,.115][s]*(v.band>=0?.26:1);ctx.stroke()
+   }
+  }
+  for(let i=people.length-1;i>=0;i--){
+   const x=X(i),y=Y(i)
+   if(!seen[i]||x<0||x>w||y<0||y>h)continue
+   const p=people[i],d=band(i)===6?4.3:Math.min(7,.78*Math.sqrt(v.z)*(1+Math.sqrt(p[6])*.062))
+   ctx.fillStyle=band(i)===6?'#ffd178':colors[classes.indexOf(p[2])]
+   ctx.globalAlpha=flow?(band(i)===6?.48:.095):v.band>=0&&band(i)!==v.band?.12:.94
+   if(d<1.5)ctx.fillRect(x-d,y-d,d*2,d*2)
+   else {ctx.beginPath();ctx.arc(x,y,d,0,7);ctx.fill()}
+  }
+  a=canvas.geo={base,key,cx,cy,rx,ry,X,Y,seen,project,band,labels:[]}
  }
- for(let i=people.length-1;i>=0;i--){
-  const x=X(i),y=Y(i)
-  if(!seen[i]||x<0||x>w||y<0||y>h)continue
-  const p=people[i],d=Math.min(8,(mini?.51:.82)*Math.sqrt(v.z)*(1+Math.sqrt(p[6])*.062))
-  g.fillStyle=graph.n[i*4+3]===6?"#ffc674":colors[classes.indexOf(p[2])];g.globalAlpha=selected&&!hot.has(i)?.13:.94;g.beginPath();g.arc(x,y,d,0,7);g.fill()
- }
- g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';g.direction=lang==='ar'?'rtl':'ltr'
- const font=mini?(w<430?10.5:12):w<550?11:13
- function tag(text,x,y,bg,fg,size=font,force=false,actor=null){
+ const {base,X,Y,seen,project,band}=a
+ g.globalAlpha=1;g.drawImage(base,0,0,w,h)
+ const labels=a.labels=[],font=w<520?11:12.5
+ g.textAlign='center';g.textBaseline='middle';g.direction=lang==='ar'?'rtl':'ltr'
+ function tag(text,x,y,bg,fg,actor,size=font,force=false){
+  if(x<0||x>w||y<0||y>h)return false
   g.font='600 '+size+'px Manrope,Readex,Arial,sans-serif'
-  const ww=Math.min(g.measureText(text).width+size*1.55,Math.max(76,w*.36)),hh=size*(actor?.book!=null?2:1.65)
-  if(x<0||x>w||y<0||y>h)return
-  x=Math.min(w-ww/2,Math.max(ww/2,x))
-  if(!force&&labels.some(l=>Math.abs(l.x-x)<(l.ww+ww)*.5+2&&Math.abs(l.y-y)<(l.hh+hh)*.5+1))return
+  const natural=g.measureText(text).width+size*1.42
+  const limit=Math.max(91,w*(force?.88:actor.node!=null&&band(actor.node)!==6?.46:.32))
+  if(!force&&natural>limit*1.12)return false
+  const ww=Math.min(natural,limit),hh=size*1.7
+  x=Math.min(w-ww/2-2,Math.max(ww/2+2,x));y=Math.min(h-hh/2-1,Math.max(hh/2+1,y))
+  if(labels.some(l=>Math.abs(l.x-x)<(l.ww+ww)*.5+2&&Math.abs(l.y-y)<(l.hh+hh)*.5+1))return false
   g.fillStyle=bg;g.beginPath();g.roundRect(x-ww/2,y-hh/2,ww,hh,hh*.46);g.fill()
-  if(actor?.book!=null){g.strokeStyle='#b5a3ffb5';g.lineWidth=1;g.stroke()}
-  g.fillStyle=fg;g.fillText(text,x,y+.5,ww-size*.6);labels.push({x,y,ww,hh,actor})
+  g.fillStyle=fg;g.fillText(text,x,y+.5,ww-size*.65);labels.push({x,y,ww,hh,actor});return true
  }
- if(!selected&&v.z<2&&v.book===-1&&!v.era&&!v.grade)tag(t('27 imams','27 imom','٢٧ إمامًا'),cx,cy,'#ffdb99','#342048',font,true,{imams:true})
+ const dot=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+ let reached
+ if(flow){
+  const {root,edges,levels}=flow
+  reached=new Set([root])
+  const palette=['#ffcb61','#ffd178','#62efd1','#77beff'],many=edges.length>120
+  const tips=[]
+  if(v.lines!==false||v.path.length){
+   for(let k=0;k<4;k++){
+    g.beginPath()
+    for(const [i,j,level,color,weight] of edges){
+     if(k!==color)continue
+     const delay=((i*37+j*13)%97)/97*.44
+     const p=clamp01(progress*(levels+1.6)-level-delay)
+     if(!p)continue
+     const x=X(i),y=Y(i),dx=X(j)-x,dy=Y(j)-y,curve=many?.04:.115
+     const mx=x+dx*.5-dy*curve,my=y+dy*.5+dx*curve
+     const tx=x+2*(mx-x)*p*(1-p)+dx*p*p,ty=y+2*(my-y)*p*(1-p)+dy*p*p
+     g.moveTo(x,y);g.quadraticCurveTo(x+(mx-x)*p,y+(my-y)*p,tx,ty)
+     if(p>.96)reached.add(j)
+     else if(!many||weight>4||j%17===0)tips.push([tx,ty,palette[k]])
+    }
+    g.globalAlpha=many?.44:.88;g.strokeStyle=palette[k];g.lineWidth=many?.82:1.75;g.stroke()
+   }
+  }else reached=new Set(flow.depth.keys())
+  for(const [x,y,c] of tips.slice(0,140)){g.globalAlpha=.21;dot(x,y,5,c);g.globalAlpha=1;dot(x,y,1.75,'#fffbe8')}
+  for(const i of reached){
+   if(i===root)continue
+   const col=band(i)===0?'#ffd169':colors[classes.indexOf(people[i][2])]
+   const d=many?Math.min(5,1.3+Math.sqrt(people[i][6])*.042):4.3
+   g.globalAlpha=.2;dot(X(i),Y(i),d*2,col);g.globalAlpha=1;dot(X(i),Y(i),d,col)
+  }
+  const x=X(root),y=Y(root)
+  g.globalAlpha=.24;dot(x,y,14,'#ffdc90');g.globalAlpha=1;dot(x,y,6,'#fff5cf')
+  if(progress<1){g.strokeStyle='#ffdfa6';g.lineWidth=1.5;g.globalAlpha=1-progress;g.beginPath();g.arc(x,y,10+26*(progress*3%1),0,7);g.stroke();g.globalAlpha=1}
+  tag(authorName(root),x,y<cy?y+20:y-20,'#fff3d0','#241839',{node:root},font+1,true)
+ }
+ if(!v.era&&!v.grade&&v.z<=3.6){
+  const [x,y]=project(0,0,0)
+  tag(hub(),x,y,'#ffd47e','#392640',{band:0},font)
+  if(v.band==null||v.band<0)for(let j=0;j<6;j++){
+   const b=graph.b[j],[xx,yy]=project(0,-(b[1]+b[2])/2000,j)
+   tag(layers()[j],xx,yy,'#12162de8',eraColors[j],{band:j},font-1.4)
+  }
+ }
  for(const i of graph.authors){
-  if(!seen[i])continue
+  if(!seen[i]||i===v.pick||v.band>=0&&v.band!==6)continue
   const x=X(i),y=Y(i)
-  g.fillStyle='#ffd17a';g.beginPath();g.arc(x,y,4.5,0,7);g.fill()
-  if(!selected||hot.has(i))tag(nameAt(i),x,y<cy?y+15:y-15,'#332746','#ffe3aa',font,false,{node:i})
+  g.globalAlpha=flow&&!reached.has(i)?.46:1
+  tag(authorName(i),x,y+(y<cy?-14:14),'#332746f5','#ffe3aa',{node:i},font)
  }
- const candidates=selected?[...hot]:ranks.slice(0,mini?0:v.z<1.1?4:1800)
+ g.globalAlpha=1
+ const candidates=flow?(v.path.length?v.path:flow.labels):ranks
  let shown=0
  for(const i of candidates){
-  if(!seen[i]||shown>(mini?2:18))continue
+  if(!seen[i]||band(i)===6||i===v.pick||flow&&!reached.has(i)||v.band>=0&&band(i)!==v.band)continue
   const x=X(i),y=Y(i)
-  if(x<15||x>w-15||y<12||y>h-12)continue
-  if(v.pick===i){g.beginPath();g.arc(x,y,8,0,7);g.lineWidth=2;g.strokeStyle='#fff';g.stroke()}
-  if(!selected&&v.z<1.1&&y<cy)continue
-  const before=labels.length
-  tag(nameAt(i),x,y+(mini?5:15),v.pick===i?'#fff4ce':'#122430ec',v.pick===i?'#231c0c':'#f0f4ff',font*.87,v.pick===i,{node:i})
-  if(before!==labels.length)shown++
+  if(x<8||x>w-8||y<8||y>h-8)continue
+  if(tag(nameAt(i),x,y+14,'#111b33d9','#f1f5ff',{node:i},font*.91))shown++
+  if(shown>=(flow||v.z>1.2||v.band>=0?(w<500?9:23):w<500?2:6))break
  }
- canvas.geo={cx,cy,rx,ry,X,Y,seen,labels}
+ a.reached=reached;canvas.dataset.progress=String(progress)
 }
 
 function matchesFor(s,v){
@@ -141,7 +239,7 @@ function shortest(a,b,v){
  }
  return []
 }
-const tip=()=>t('Tap a cluster to spread it out.','Zich joyni bosing, roviylar yoyiladi.','اضغط على التجمّع لتفريق الأسماء.')
+const tip=()=>t('Select a dot or a layer.','Nuqta yoki qatlamni bosing.','اضغط على نقطة أو طبقة.')
 const tabs=()=>t(['All narrators','Most frequent','Find a path'],['Barcha roviylar','Eng ko‘p rivoyat','Ikki roviy yo‘li'],['كل الرواة','الأكثر رواية','الطريق بين راويين'])
 const allBooks=()=>t('All 36 books','36 kitob','الكتب الـ٣٦')
 const countLabel=()=>t('Occurrences','O‘rinlar','المواضع')
@@ -153,15 +251,15 @@ function statHeads(v){
  const labels=t(['Most frequent Companion','Most occurrences','Most students','Most teachers'],['Eng ko‘p rivoyat qilgan sahoba','Eng ko‘p uchragan','Eng ko‘p shogird','Eng ko‘p ustoz'],['أكثر الصحابة رواية','أكثر الرواة بعدهم','أكثرهم تلاميذ','أكثرهم شيوخًا'])
  return [best(top.filter(i=>people[i][2]==='c'),i=>occurrences(i,v)),best(top.filter(i=>people[i][2]!=='c'),i=>occurrences(i,v)),best(top,i=>measure(i,true)),best(top,i=>measure(i,false))].map(([i,n],k)=>i<0?'':`<button data-id="${i}" title="${esc(nameAt(i))}"><small>${labels[k]}</small><strong>${esc(nameAt(i))}</strong>${fmt(n)}</button>`).join('')
 }
-function zoomTools(){return `<div class="zoom"><button id="plus" aria-label="${t('Zoom in','Yaqinlashtirish','تكبير')}">+</button><button id="minus" aria-label="${t('Zoom out','Uzoqlashtirish','تصغير')}">−</button><button id="reset">${icon("reset")}${t('Reset','Tiklash','الكل')}</button></div>`}
+function zoomTools(){return `<div class="zoom"><button id="expand" aria-pressed="false" aria-label="${t('Expand map','Xaritani kengaytirish','توسيع الشبكة')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button><button id="plus" aria-label="${t('Zoom in','Yaqinlashtirish','تكبير')}">+</button><button id="minus" aria-label="${t('Zoom out','Uzoqlashtirish','تصغير')}">−</button><button id="reset">${icon("reset")}${t('Reset','Tiklash','الكل')}</button></div>`}
 function overview(v){
- return `<h3>${t('Explore a cluster','Roviylarni yoyish','استكشف التجمّع')}</h3><p>${tip()} ${t('Gold marks the authors. Choose a name to isolate the teachers and students.','Oltin nuqtalar kitob mualliflarini bildiradi. Ustoz va shogirdlarni ajratish uchun ismni tanlang.','الذهبي لأصحاب الكتب. اختر اسمًا لفصل الشيوخ والتلاميذ.')}</p>${atlasLinks()}`
+ return `<h3>${t('Follow the connections','Aloqalarni kuzating','تتبّع الروابط')}</h3><p>${tip()} ${t('Select an imam on the rim to trace connections in his books. Gold and green connect a narrator to teachers and students. Spread zooms in. List shows nearby names.','Chetdagi imomni bossangiz, kitoblaridagi aloqalar chiziladi. Roviy tanlanganda ustozlari oltin, shogirdlari yashil chiziqda ko‘rinadi. Yoyish xaritani yaqinlashtiradi. Ro‘yxat yaqin ismlarni ochadi.','اختر إمامًا من الأطراف لترى روابط كتبه. عند اختيار راوٍ يظهر شيوخه بالذهبي وتلاميذه بالأخضر. زر التفريق يقرّب الشبكة والقائمة تعرض الأسماء.')}</p>${atlasLinks()}`
 }
 function graphHelp(){return t('Each dot represents a narrator. Larger dots indicate more occurrences. Gold lines lead to teachers and green lines to students. The graph combines chains from different reports. A path is not evidence for a single chain. Check the sources before drawing conclusions.','Har bir nuqta bitta roviyni bildiradi. Ko‘p uchragan roviy yirikroq. Oltin chiziq ustozlarni, yashil chiziq shogirdlarni ko‘rsatadi. Tarmoq turli sanadlarni birlashtiradi. Undagi yo‘lni bitta hadisning sanadi deb bo‘lmaydi. Xulosa qilishdan oldin manbani tekshiring.','كل نقطة راوٍ، والأكبر أكثر رواية. الذهبي للشيوخ والأخضر للتلاميذ. الشبكة تجمع أسانيد مختلفة ولا يدل الطريق فيها على سند حديث بعينه. راجع المصادر قبل الاستنتاج.')}
 function network(){
  const v=view
  const findText=t('Find a narrator','Roviyni topish','ابحث عن راوٍ')
- main.innerHTML=`<div class="netTitle"><h1>${webTitle()}</h1>${atlasLinks()}</div><div class="board"><div class="plot"><div class="netCanvas"><canvas id="web" tabindex="0" aria-label="${webTitle()}. ${tip()}"></canvas><span id="hover" hidden></span><div class="ltools"><button id="spread">${icon('web')}${t('Spread','Yoyish','تفريق')}</button><button id="lines" aria-pressed="${v.lines!==false}">${t('Lines','Chiziqlar','الخطوط')}</button><button id="tilt" aria-pressed="${!!v.tilt}">3D</button></div><section id="lens" hidden></section></div>
+ main.innerHTML=`<div class="netTitle"><h1>${webTitle()}</h1>${atlasLinks()}</div><div class="board"><div class="plot"><div class="netCanvas"><canvas id="web" tabindex="0" aria-label="${webTitle()}. ${tip()}"></canvas><span id="hover" hidden></span><div class="ltools"><button id="spread">${icon('web')}${t('Spread','Yoyish','تفريق')}</button><button id="listNet">${t('List','Ro‘yxat','قائمة')}</button><button id="lines" aria-pressed="${v.lines!==false}">${t('Lines','Chiziqlar','الخطوط')}</button><button id="tilt" aria-pressed="${!!v.tilt}">3D</button></div><section id="lens" hidden></section></div>
  <div class="heads" id="heads"></div><div class="caption" id="caption"></div>${zoomTools()}</div>
  <aside><h2>${t('Explore the network','Tarmoqni o‘rganish','استكشف الشبكة')}</h2>
  <div class="tabs">${tabs().map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===v.mode}">${x}</button>`).join('')}</div>
@@ -175,10 +273,102 @@ function network(){
  <button id="picture">${icon("save")}${t('Save image','Rasmni saqlash','احفظ صورة')}</button></aside></div>`
  const cv=$('#web'),result=$('#results'),hover=$('#hover')
  $('#era').value=v.era||'';$('#book').value=v.book;$('#grade').value=v.grade
- let raf=0
- const paint=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(cv.isConnected)drawNet(cv,v)})}
+ let raf=0,camera=null,flow=null,started=0,fade=null,progress=1
+ const history=[]
+ const pose=()=>({x:v.x,y:v.y,z:v.z,mix:v.mix??Number(!!v.tilt),pitch:v.pitch??.92,angle:v.angle||0})
+ const paint=()=>{if(!raf)raf=requestAnimationFrame(frame)}
+ function frame(now){
+  raf=0
+  if(!cv.isConnected)return
+  if(camera){
+   const p=reduced()?1:clamp01((now-camera.time)/camera.duration)
+   for(const key of Object.keys(camera.to))v[key]=camera.from[key]+(camera.to[key]-camera.from[key])*ease(p)
+   if(p>=1)camera=null
+  }
+  progress=flow&&!reduced()?clamp01((now-started)/flow.duration):1
+  drawNet(cv,v,flow,progress,!!camera)
+  if(fade){
+   const p=reduced()?1:clamp01((now-fade.time)/360)
+   if(p===1)fade=null
+   else {
+    const g=cv.getContext('2d')
+    g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-ease(p);g.drawImage(fade.img,0,0,cv.width,cv.height);g.restore()
+   }
+  }
+  if(camera||progress<1||fade)paint()
+ }
+ function transition(){
+  hover.hidden=true
+  if(reduced()||!cv.geo)return
+  const img=document.createElement('canvas');img.width=cv.width;img.height=cv.height
+  img.getContext('2d').drawImage(cv,0,0);fade={img,time:performance.now()}
+ }
+ function fly(to,duration=540){
+  camera={from:pose(),to,time:performance.now(),duration};paint()
+ }
  const lens=attachLens(v,cv,choose,paint,details)
- function center(){v.z=1;v.x=v.y=0}
+ function center(){camera=null;v.z=1;v.x=v.y=0}
+ function remember(){
+  history.push({...pose(),band:v.band,pick:v.pick,path:v.path,query:v.query,tilt:v.tilt})
+  if(history.length>25)history.shift()
+ }
+ function restore(){
+  const prev=history.pop()||{x:0,y:0,z:1,mix:Number(!!v.tilt),pick:-1,path:[],query:'',tilt:v.tilt}
+  transition();lens.hide()
+  v.pick=prev.pick;v.query=prev.query;v.band=prev.band;v.path=prev.path;v.tilt=prev.tilt
+  $('#tilt').ariaPressed=String(!!v.tilt);$('#start').value=v.query
+  fly({x:prev.x,y:prev.y,z:prev.z,mix:prev.mix,pitch:prev.pitch??.92,angle:prev.angle||0})
+  details();play()
+ }
+ function play(){
+  flow=v.pick<0?null:rays(v)
+  started=performance.now()
+  const cap=$('#caption'),selected=!!flow,active=selected||v.band>=0
+  cap.classList.toggle('focused',active)
+  const back='<button id="netBack">'+t('Back','Orqaga','رجوع')+'</button>'
+  const tour='<button id="tour">'+t('Start tour','Sayohatni boshlash','ابدأ الجولة')+'</button>'
+  const count=fmt(people.filter((p,i)=>enabled(i,v)).length)+' '+t('narrators','roviy','راويًا')
+  const page='<button id="profile">'+t('Details','Batafsil','صفحته')+'</button>'
+  const replay='<button id="replay">↻ '+t('Replay','Takrorlash','أعد الحركة')+'</button>'
+  cap.innerHTML=selected?'<bdi>'+esc(authorName(v.pick))+'</bdi>'+replay+page+back:
+    v.band>=0?'<bdi>'+layers()[v.band]+' · '+fmt(people.filter((_,i)=>enabled(i,v)&&graph.n[i*4+3]===v.band).length)+'</bdi><button id="previous">'+t('Previous','Oldingi','السابق')+'</button><button id="nextBand">'+t('Next','Keyingi','التالي')+'</button>'+back:
+    '<span>'+count+' · '+tip()+'</span>'+tour
+  if(selected){
+   $('#replay').onclick=()=>{started=performance.now();fade=null;paint()}
+   $('#profile').onclick=()=>lens.focus(v.pick)
+  }else if(v.band>=0){
+   $('#previous').disabled=v.band===0;$('#previous').onclick=()=>layer(v.band-1,false)
+   $('#nextBand').disabled=v.band===6;$('#nextBand').onclick=()=>layer(v.band+1,false)
+  }else $('#tour').onclick=()=>layer(0)
+  if(active)$('#netBack').onclick=restore
+  paint()
+ }
+ function layer(j,save=true){
+  if(save)remember()
+  lens.hide();transition();v.band=j;v.pick=-1;v.path=[];v.query='';$('#start').value=''
+  const z=j===6?1:Math.min(3.6,.87/(graph.b[j][2]/1000))
+  fly({x:0,y:0,z},700);details();play()
+ }
+ function revealList(){
+  if(v.pick>=0)lens.focus(v.pick)
+  else lens.cluster(cv.clientWidth*.5,cv.clientHeight*.5,true)
+ }
+ $('#listNet').onclick=revealList
+ $('#spread').onclick=()=>{
+  const a=cv.geo,i=v.pick
+  if(a&&i>=0)focusAt(a.X(i),a.Y(i))
+  else focusAt(cv.clientWidth/2,cv.clientHeight/2)
+ }
+ function focusAt(x,y){
+  const a=cv.geo;if(!a)return
+  const z=Math.min(60,v.z*2.2)
+  fly({x:(a.cx-x)*z/v.z/cv.clientWidth,y:(a.cy-y)*z/v.z/cv.clientHeight,z},560)
+ }
+ $('#tilt').onclick=e=>{
+  v.tilt=!v.tilt;e.currentTarget.ariaPressed=String(v.tilt)
+  fly({mix:Number(v.tilt),angle:v.tilt?.22:0,pitch:.88,x:0,y:0,z:1},770)
+ }
+
  function item(i,n){return `<button class="person" data-id="${i}" title="${esc(people[i][1])}"><bdi>${esc(nameAt(i))} <small>· #${people[i][0]}</small></bdi><span>${fmt(n)}</span></button>`}
  function details(){
  if(v.path.length){
@@ -186,28 +376,37 @@ function network(){
  }else if(v.pick>=0){
  const i=v.pick,p=people[i],group=adjacency[i].filter(n=>enabled(n.i,v)&&edgeOn(n.mask,v)).sort((a,b)=>b.weight-a.weight)
  result.innerHTML=`<h3 dir="auto">${esc(nameAt(i))}</h3>${p[1]!==nameAt(i)?`<div lang="ar" dir="rtl">${esc(p[1])}</div>`:''}
- <p>${esc(where(i))}</p><button id="reveal" data-id="${i}">${t("Isolate","Alohida ko‘rish","اعزل الراوي")}</button><p>#${p[0]} · ${grades()[classes.indexOf(p[2])]} · ${countLabel()} ${fmt(occurrences(i,v))}</p>
+ <p>${esc(where(i))}</p><button id="reveal">${t("Details","Batafsil","صفحته")}</button><p>#${p[0]} · ${grades()[classes.indexOf(p[2])]} · ${countLabel()} ${fmt(occurrences(i,v))}</p>
  ${[false,true].map(student=>{const list=group.filter(x=>x.student===student);return `<details open><summary>${student?t('Students','Shogirdlar','التلاميذ'):t('Teachers','Ustozlar','الشيوخ')} (${fmt(list.length)})</summary><div class="connections">${list.map(x=>item(x.i,x.weight)).join('')}</div></details>`}).join('')}`
+ }else if(v.band>=0){
+ const group=ranks.filter(i=>enabled(i,v)&&graph.n[4*i+3]===v.band)
+ result.innerHTML='<h3>'+layers()[v.band]+' · '+fmt(group.length)+'</h3>'+group.slice(0,30).map(i=>item(i,occurrences(i,v))).join('')
  }else if(v.mode===1)result.innerHTML=`<h3>${tabs()[1]}</h3>`+ranks.filter(i=>enabled(i,v)).sort((a,b)=>occurrences(b,v)-occurrences(a,v)).slice(0,30).map(i=>item(i,occurrences(i,v))).join('')
  else result.innerHTML=overview(v)
+ if($('#reveal'))$('#reveal').onclick=revealList
  }
  function refresh(){
   $('#heads').innerHTML=statHeads(v)
-  $('#caption').textContent=fmt(people.filter((p,i)=>enabled(i,v)).length)+' '+t('narrators','roviy','راويًا')+' · '+tip()
-  details();paint()
+  details();play()
  }
- function clear(){lens.hide();v.query=v.end='';v.pick=v.other=-1;v.path=[];center();$('#start').value='';if($('#end'))$('#end').value='';$('#suggest').innerHTML='';if($('#endList'))$('#endList').innerHTML=''}
+ function clear(){transition();history.length=0;flow=null;v.band=-1;lens.hide();v.query=v.end='';v.pick=v.other=-1;v.path=[];center();$('#start').value='';if($('#end'))$('#end').value='';$('#suggest').innerHTML='';if($('#endList'))$('#endList').innerHTML=''}
  function choose(i,second=false){
  if(i<0||i===undefined){toast(t('No matching narrator','Mos roviy topilmadi','لم نجد الراوي'));return}
  if(second){v.other=i;v.end=nameAt(i);$('#end').value=v.end;$('#endList').innerHTML='';return}
- v.pick=i;v.path=[];v.query=nameAt(i);$('#start').value=v.query;$('#suggest').innerHTML=''
- if(v.z>1){const a=cv.geo;if(a){v.x=(a.cx-a.X(i))/cv.clientWidth;v.y=(a.cy-a.Y(i))/cv.clientHeight}}
- details();paint();result.parentElement.scrollTop=0;if(v.mode!==2)lens.focus(i)
+ if(v.pick!==i&&v.mode!==2)remember()
+ transition();lens.hide()
+ v.pick=i;v.band=-1;v.path=[];v.query=nameAt(i);$('#start').value=v.query;$('#suggest').innerHTML=''
+ const a=cv.geo
+ if(a&&v.z>1.05&&graph.authors.includes(i))fly({x:0,y:0,z:1})
+ else if(a&&(a.X(i)<12||a.X(i)>cv.clientWidth-12||a.Y(i)<46||a.Y(i)>cv.clientHeight-16))
+  fly({x:(a.cx-a.X(i))/cv.clientWidth,y:(a.cy-a.Y(i))/cv.clientHeight,z:v.z})
+ details();play();result.parentElement.scrollTop=0
+ if(innerWidth<900&&!$('.plot').classList.contains('expanded')&&($('.plot').getBoundingClientRect().top< -60||$('.plot').getBoundingClientRect().top>220))$('.plot').scrollIntoView({behavior:reduced()?'instant':'smooth',block:'start'})
  }
  for(const [id,l] of [['start','suggest'],['end','endList']]){
  const input=$('#'+id);if(!input)continue
  input.oninput=()=>{
- const s=input.value.trim();if(id==='start'){v.query=s;v.pick=-1;v.path=[];lens.hide();details();paint()}else{v.end=s;v.other=-1}
+ const s=input.value.trim();if(id==='start'){v.query=s;v.pick=-1;v.band=-1;v.path=[];lens.hide();details();play()}else{v.end=s;v.other=-1}
  $('#'+l).innerHTML=s?matchesFor(s,v).slice(0,8).map(i=>item(i,occurrences(i,v))).join(''):''
  }
  }
@@ -217,7 +416,7 @@ function network(){
  if(v.mode!==2){choose(a);return}
  const b=v.other>=0?v.other:matchesFor(v.end,v)[0]
  if(!v.end||b===undefined||a===b)return toast(t('Choose two different narrators','Ikki xil roviyni tanlang','اختر راويين مختلفين'))
- choose(a);choose(b,true);v.path=shortest(a,b,v);center();details();paint()
+ choose(a);choose(b,true);v.path=shortest(a,b,v);center();details();play()
  if(!v.path.length)toast(t('No path under these filters','Shu filtrlarda yo‘l topilmadi','لا مسار بهذه الخيارات'))
  }
  $('.board').onclick=e=>{
@@ -227,27 +426,41 @@ function network(){
  }
  function filter(){clear();v.era=$('#era').value;v.book=+$('#book').value;v.grade=$('#grade').value;refresh()}
  $('#era').onchange=$('#book').onchange=$('#grade').onchange=filter
- function zoom(s,x=.5,y=.5){const z=Math.min(60,Math.max(1,v.z*s));v.x=(x-.5)+(v.x-x+.5)*z/v.z;v.y=(y-.5)+(v.y-y+.5)*z/v.z;v.z=z;if(z===1)center();paint()}
- $('#plus').onclick=()=>zoom(1.4);$('#minus').onclick=()=>zoom(1/1.4)
- $('#reset').onclick=()=>{$('#era').value='';v.tilt=false;v.angle=0;v.pitch=.92;v.lines=true;$('#lines').ariaPressed='true';$('#tilt').ariaPressed='false';$('#book').value=-1;$('#grade').value='';filter()}
- $('#picture').onclick=()=>{drawNet(cv,v);const a=document.createElement('a');a.download='Ilm-madari-'+lang+'.png';a.href=cv.toDataURL();a.click()}
+ function zoom(s,x=.5,y=.5){camera=null;const z=Math.min(60,Math.max(1,v.z*s));v.x=(x-.5)+(v.x-x+.5)*z/v.z;v.y=(y-.5)+(v.y-y+.5)*z/v.z;v.z=z;if(z===1)center();paint()}
+ function zoomButton(f){
+  const z=Math.min(60,Math.max(1,(camera?.to.z??v.z)*f))
+  fly({x:z===1?0:v.x*z/v.z,y:z===1?0:v.y*z/v.z,z},340)
+ }
+ $('#plus').onclick=()=>zoomButton(1.4);$('#minus').onclick=()=>zoomButton(1/1.4)
+ $('#reset').onclick=()=>{
+  const start=pose()
+  $('#era').value='';v.lines=true;$('#lines').ariaPressed='true';$('#book').value=-1;$('#grade').value='';filter()
+  Object.assign(v,start);fly({x:0,y:0,z:1,angle:0,pitch:.92,mix:Number(!!v.tilt)})
+ }
+ $('#picture').onclick=()=>{drawNet(cv,v,flow);const a=document.createElement('a');a.download='Ilm-madari-'+lang+'.png';a.href=cv.toDataURL();a.click()}
  cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0018),e.offsetX/cv.clientWidth,e.offsetY/cv.clientHeight)}
- cv.onkeydown=e=>{if(e.key==='+')zoom(1.3);if(e.key==='-')zoom(1/1.3);if(e.key==='Escape')$('#reset').click()}
+ cv.onkeydown=e=>{if(e.key==='+')zoom(1.3);if(e.key==='-')zoom(1/1.3);if(e.key==='Escape'&&$('#lens').hidden){e.stopPropagation();restore()}}
  const touches=new Map();let moved=false
  function hit(x,y){
  const a=cv.geo;if(!a)return
  const l=a.labels.find(l=>l.actor&&Math.abs(x-l.x)<l.ww/2&&Math.abs(y-l.y)<l.hh/2)
  if(l)return l.actor
+ for(const i of graph.authors)if(a.seen[i]&&Math.hypot(a.X(i)-x,a.Y(i)-y)<8)return {node:i}
  let best=130,node=-1
- for(let i=0;i<people.length;i++)if(a.seen[i]){const d=(a.X(i)-x)**2+(a.Y(i)-y)**2;if(d<best){best=d;node=i}}
+ if(a.reached)for(const i of a.reached){
+  const d=(a.X(i)-x)**2+(a.Y(i)-y)**2
+  if(d<best){best=d;node=i}
+ }
+ if(node>=0&&best<=49)return {node}
+ for(let i=0;i<people.length;i++)if(a.seen[i]&&(v.band==null||v.band<0||a.band(i)===v.band)){const d=(a.X(i)-x)**2+(a.Y(i)-y)**2;if(d<best){best=d;node=i}}
  return node<0?null:{node}
  }
  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.offsetX,e.offsetY]);moved=touches.size>1;hover.hidden=true}
  cv.onpointermove=e=>{
  const a=touches.get(e.pointerId),x=e.offsetX,y=e.offsetY
- if(!a){const h=hit(x,y);hover.hidden=!h;cv.style.cursor=h?'pointer':'grab';if(h){hover.textContent=h.imams?imamTitle():nameAt(h.node);hover.style.left=Math.max(6,Math.min(cv.clientWidth-hover.offsetWidth-5,x+10))+'px';hover.style.top=Math.max(0,y-45)+'px'}return}
+ if(!a){const h=hit(x,y);hover.hidden=!h;cv.style.cursor=h?'pointer':'grab';if(h){hover.textContent=h.band!=null?layers()[h.band]:authorName(h.node);hover.style.left=Math.max(6,Math.min(cv.clientWidth-hover.offsetWidth-5,x+10))+'px';hover.style.top=Math.max(0,y-45)+'px'}return}
  if(Math.hypot(x-a[0],y-a[1])<3&&!moved)return
- moved=true
+ moved=true;camera=null
  if(touches.size===2){const b=[...touches.values()].find(q=>q!==a);zoom(Math.hypot(x-b[0],y-b[1])/Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),(x+b[0])/2/cv.clientWidth,(y+b[1])/2/cv.clientHeight)}
  else{
  if(v.tilt&&v.z===1){v.angle=(v.angle||0)+(x-a[0])*.01;v.pitch=Math.max(-1.4,Math.min(1.4,(v.pitch??.92)+(y-a[1])*.007))}
@@ -260,13 +473,27 @@ function network(){
  cv.onpointerup=e=>{
  touches.delete(e.pointerId);if(moved)return
  const h=hit(e.offsetX,e.offsetY)
- if(h?.imams){location.hash='imom'}
- else if(h?.node!=null && cv.geo.labels.some(l=>l.actor===h)){choose(h.node,v.mode===2&&v.pick>=0&&v.other<0)}
- else if(v.mode!==2&&lens.cluster(e.offsetX,e.offsetY,false))return
- else if(h){choose(h.node,v.mode===2&&v.pick>=0&&v.other<0);if(innerWidth<760)toast(nameAt(h.node))}
+ if(h?.band!=null){layer(h.band);return}
+ if(h?.node!=null){choose(h.node,v.mode===2&&v.pick>=0&&v.other<0);return}
+ if(v.pick>=0||v.band>=0)restore()
+ else focusAt(e.offsetX,e.offsetY)
  }
+ const box=$('.plot')
+ function expand(active){
+  box.classList.toggle('expanded',active)
+  $('#expand').ariaPressed=String(active)
+  $('#expand').ariaLabel=active?t('Exit full screen','Kichraytirish','تصغير الشبكة'):t('Expand map','Xaritani kengaytirish','توسيع الشبكة')
+  paint()
+ }
+ $('#expand').onclick=()=>expand(!box.classList.contains('expanded'))
+ const exit=e=>{
+  if(e.key==='Escape'&&box.classList.contains('expanded')&&$('#lens').hidden){
+   e.stopPropagation();expand(false)
+  }
+ }
+ document.addEventListener('keydown',exit,true)
  const ro=new ResizeObserver(paint);ro.observe(cv)
- cleanup=()=>{lens.dispose();ro.disconnect();cancelAnimationFrame(raf)}
+ cleanup=()=>{document.removeEventListener('keydown',exit,true);lens.dispose();ro.disconnect();cancelAnimationFrame(raf)}
  refresh();lens.restore()
 }
 
