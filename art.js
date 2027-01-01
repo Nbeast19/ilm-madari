@@ -33,7 +33,7 @@ function home(){
   const [name,,desc,a,b,cta,url]=project(i)
   const attr=i===3?`href="${url}" target="_blank" rel="noopener"`:`href="#${url}"`
   return `<section class="labCard lab${i}">
-  <a class="graphic" ${attr} aria-label="${cta}">${i===0?`<img id="tiny" src="icons/graph-${lang}.png" loading="lazy" alt="">`:i===2?notesCover():raceCover()}</a>
+  <a class="graphic" ${attr} aria-label="${cta}">${i===0?`<span id="tiny" class="ostage"><span class="obox"></span></span>`:i===2?notesCover():raceCover()}</a>
   <div class="summary"><div class="measure">${a} &nbsp; · &nbsp; ${b}</div>
   <h2><a ${attr}>${name}</a></h2><p>${desc}</p>
   <div class="options"><a ${attr}>${cta.replace(' ↗','')}${icon(i===3?'external':'next')}</a><a href="#haqida/${i}" title="${help}" aria-label="${name} · ${help}">${icon('help')}</a></div></div></section>`
@@ -42,6 +42,8 @@ function home(){
  ${sky(true)}
  <div class="shelf">${[0,2,3].map(panel).join('')}</div>
  <section class="recent">${state.last?link(state.last,resume,title(state.last)):link('hadis',libraryTitle(),hTitle())}${link('daftar',nbTitle(),many(state.stars.length,'bookmark','bookmarks','ta belgi','علامة')+' · '+many(Object.keys(state.notes).length,'note','notes','ta qayd','ملاحظة'))}</section>`
+ const preview=$('#tiny')
+ Orbit.mount(preview,[{kind:'hadith',box:preview.firstElementChild}]).catch(()=>{preview.innerHTML=`<img src="icons/graph-${lang}.png" alt="">`})
  $('#quick').onsubmit=e=>{e.preventDefault();location.hash='izlash/all/'+encodeURIComponent($('#homeQuery').value.trim())}
 }
 function sky(mini=false){

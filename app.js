@@ -88,7 +88,7 @@ function header(type){
 }
 const cache={}
 function data(k){
- if(!/^(quran|network2|travel|words|similar|tajweed|qiraat|bukhari|muslim|tirmidhi|nasai|abudawud|ibnmajah)$/.test(k))return Promise.reject(new Error('Invalid dataset'))
+ if(!/^(quran|earth|wind|study2|motion|network2|travel|words|similar|tajweed|qiraat|bukhari|muslim|tirmidhi|nasai|abudawud|ibnmajah)$/.test(k))return Promise.reject(new Error('Invalid dataset'))
  if(ilmData[k])return Promise.resolve(ilmData[k])
  return cache[k]??=new Promise((ok,bad)=>{
  const el=document.createElement('script')
@@ -150,9 +150,10 @@ async function reader(q,i,n,run){
  <div class="controls"><form><input id="number" aria-label="${num}" inputmode="decimal" required placeholder="${num} №"><button>${t('Go','O‘tish','انتقل')}</button></form>
  <div><button id="down" aria-label="${t('Smaller text','Matnni kichraytirish','تصغير الخط')}">A−</button><button id="up" aria-label="${t('Larger text','Matnni kattalashtirish','تكبير الخط')}">A+</button></div></div>
  <p class="credit">${source(q)} &nbsp; · &nbsp; <a href="#izlash/${book}">${t('Search this collection','Shu to‘plamda izlash','بحث في هذا الكتاب')}</a> · <a href="#${q?'falak':'tarmoq'}">${q?project(1)[0]:webTitle()}</a></p>
- <div class="reading">${arr.slice(index,index+limit).map(([no,x])=>article(id+'/'+no,x)).join('')}</div>
+ ${q?'<section id="listen"></section>':''}<div class="reading">${arr.slice(index,index+limit).map(([no,x])=>article(id+'/'+no,x)).join('')}</div>
  <div class="pager">${index>0?back(id+'/'+arr[Math.max(0,index-limit)][0],t('Previous','Oldingi','السابق')):q&&i>1?back('quron/'+(i-1),t('Previous surah','Oldingi sura','السورة السابقة')):'<span></span>'}
  <a href="#${index+limit<arr.length?id+'/'+arr[index+limit][0]:q&&i<114?'quron/'+(i+1):q?'quron':'hadis'}">${index+limit<arr.length?t('Next','Keyingi','التالي'):q&&i<114?t('Next surah','Keyingi sura','السورة التالية'):t('Index','Ro‘yxat','الفهرس')} ${t('→','→','←')}</a></div>`
+ if(q)cleanup=mountPlayer($('#listen'),i,index+1,Math.min(index+limit,arr.length))
  $('form').onsubmit=e=>{
  e.preventDefault()
  const no=digits($('#number').value.trim()).replace(',','.')
@@ -247,20 +248,21 @@ async function route(keep=false){
  else if(type==='hadis'&&Number.isInteger(+i)&&books[Number(i)])await reader(false,Number(i),n,run)
  else if(type==='hadis')collectionsPage()
  else if(type==='quron'||type==='avval')library(type==='quron')
- else if(type==='joy'||type==='davr')await geography(type==='davr',i,run)
+ else if(type==='joy'||type==='davr'){await Promise.all([prepareGraph(),data('motion'),data('earth')]);if(run===version)type==='joy'?geoPage():chronology()}
  else if(type==='imom')imams(i)
  else if(type==='safar')await journeys(i,n,run)
  else if(type==='kitob')await volume(i,n,run)
  else if(type==='izlash')await (books.some(b=>b[0]===i)?search:queryAtlas)(i||'all',decodeURIComponent(n||''),run)
- else if(type==='tarmoq'){await prepareGraph();if(run===version){if(!keep&&!i)view=newView();if(!keep&&i&&nodeIndex.has(+i)){view=newView();view.pick=nodeIndex.get(+i);view.query=nameAt(view.pick);view.stack=[]}network()}}
- else if(type==='falak'){main.innerHTML=back('bosh',homeTitle())+sky()}
+ else if(['tarmoq','top','path','roviy'].includes(type)){await Promise.all([prepareGraph(),data('motion')]);if(run===version){view=newView();if(type==='tarmoq'){originalMap(i,keep);if(n==='profile')$('#profile')?.click()}else drawCards(type)}}
+ else if(type==='falak'){main.innerHTML=back('bosh',homeTitle())+sky()+studyLinks(true)+Orbit.html('quran','');Orbit.hero(main)}
+ else if(type==='read')await moreStudy(i,n,run)
  else if(type==='tool')await study(i,run)
  else if(type==='dars')notes()
  else if(type==='haqida'&&['0','1','2','3'].includes(i))about(+i)
  else if(type==='daftar')notebook()
  else if(type==='manba')info()
  else home()
- }catch(err){if(run===version){main.innerHTML=back('bosh',homeTitle())+'<p>'+t('This section is unavailable. Reconnect and try again.','Bo‘lim ochilmadi. Internetga ulanib qayta urining.','تعذّر فتح الصفحة. اتصل بالإنترنت وحاول مرة أخرى.')+'</p>';console.error(err);const retry=document.createElement('button');retry.textContent=t('Retry','Qayta urinish','أعد المحاولة');retry.onclick=()=>route();main.append(retry)}}
+ }catch(err){console.error(err);if(run===version){main.innerHTML=back('bosh',homeTitle())+'<p>'+t('This section is unavailable. Reconnect and try again.','Bo‘lim ochilmadi. Internetga ulanib qayta urining.','تعذّر فتح الصفحة. اتصل بالإنترنت وحاول مرة أخرى.')+'</p>';console.error(err);const retry=document.createElement('button');retry.textContent=t('Retry','Qayta urinish','أعد المحاولة');retry.onclick=()=>route();main.append(retry)}}
 }
 window.addEventListener('hashchange',()=>route())
 window.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.matches('input,textarea,select')){e.preventDefault();if($('#homeQuery'))$('#homeQuery').focus();else{location.hash='izlash';$('#q')?.focus()}}})

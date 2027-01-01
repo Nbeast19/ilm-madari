@@ -57,7 +57,7 @@ async function study(k,run){
  chooseRef={s:i,a:j}
  const ar=x=>`<p lang="ar" dir="rtl">${esc(x)}</p>`
  let html=article(id,verse)
- if(k==='tafsir')html+=`<p>${t('Open the commentary on Quran.com. Internet required.','Tafsir Quran.com saytida ochiladi. Internet kerak.','يفتح التفسير على موقع Quran.com ويلزم الاتصال بالإنترنت.')}</p><a class="action" target="_blank" rel="noopener" href="https://quran.com/${lang}/${i}:${j}/tafsirs/${lang==='en'?'en-tafisr-ibn-kathir':'ar-tafsir-muyassar'}">${item[0]} ↗</a>`
+ if(k==='tafsir')html+='<section id="commentary"></section>'
  if(k==='hifz')html=`<details class="recall"><summary>${t('Reveal the verse','Oyatni ko‘rsatish','أظهر الآية')}</summary>${html}</details>`
  if(k==='similar'){
  const refs=suras.flatMap((x,u)=>Array.from({length:x[1]},(_,m)=>'quron/'+(u+1)+'/'+(m+1)))
@@ -79,7 +79,23 @@ async function study(k,run){
  for(const [,,groups] of d.items)for(const [vs,idx] of groups)for(let p=0;p<idx.length;p+=2)if(idx[p]===ref)forms.push([idx[p+1],vs])
  html+=forms.sort((a,b)=>a[0]-b[0]).map(([p,vs])=>`<div class="wordgrid">${vs.map((v,l)=>`<b>${labels[l]}</b>${ar(v||'—')}`).join('')}</div>`).join('')||none
  }
- $('#output').innerHTML=html
+ cleanup()
+ $('#output').innerHTML='<section id="listen"></section>'+html
+ cleanup=mountPlayer($('#listen'),i,j,j)
+ if(k==='tafsir')commentary(ref)
+ if(k==='tajweed'){
+ const p=$('#output article p'),chars=[...verse],marks=d.marks[i-1][j-1]
+ const col=['#c96bba','#889aac','#5d9f92','#eb8758','#bb8bc4','#ac6cc9','#d5932f','#3f8ccd','#cc71a9','#b2980a','#929298','#50a395','#dc7874','#b274bd','#5a9cae','#e3a647','#ce738e']
+ const marked=new Map()
+ for(let a=0;a<marks.length;a+=3)for(let m=marks[a];m<marks[a]+marks[a+1];m++)marked.set(m,marks[a+2])
+ if(p)p.innerHTML=chars.map((c,k)=>marked.has(k)?`<span style="color:${col[marked.get(k)%col.length]}">${esc(c)}</span>`:esc(c)).join('')
+ }
+ if(k==='hifz'){
+ const box=$('#output')
+ box.insertAdjacentHTML('beforeend',`<button id="promptWord">${t('Reveal a word','Bitta so‘zni ochish','أظهر كلمة')}</button><div id="recallText" dir="rtl" lang="ar" class="srcText"></div>`)
+ const words=verse.split(' ');let n=0
+ $('#promptWord').onclick=()=>{$('#recallText').textContent=words.slice(0,++n).join(' ');$('#promptWord').disabled=n>=words.length}
+ }
  }
  s.value=chooseRef.s;makeList();a.value=chooseRef.a
  s.onchange=()=>{makeList();show()};a.onchange=show

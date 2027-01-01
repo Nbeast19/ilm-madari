@@ -45,14 +45,16 @@ Tarmoq turli rivoyatlardagi aloqalarni birlashtiradi. Ikki roviy orasidagi yo‘
 Serve this directory over localhost or HTTPS for service worker support. To check native build inputs, run `shasum -a 256 --check mac/checksums.sha256`. Update the checksums when changing those files. Increment the shell cache version in sw.js after changing the interface and update the data cache name in both sw.js and install.js when replacing the edition.
 
 
-## 2.0
+## 2.1
 
-[37 books](https://nbeast19.github.io/ilm-madari/#hadis) · [27 authors](https://nbeast19.github.io/ilm-madari/#imom) · [Travel map](https://nbeast19.github.io/ilm-madari/#safar) · [Network](https://nbeast19.github.io/ilm-madari/#tarmoq)
+[Network](https://nbeast19.github.io/ilm-madari/#tarmoq) · [Timeline](https://nbeast19.github.io/ilm-madari/#davr) · [Globe](https://nbeast19.github.io/ilm-madari/#joy) · [Journeys](https://nbeast19.github.io/ilm-madari/#safar/484) · [Quiz](https://nbeast19.github.io/ilm-madari/#read/quiz) · [Quran](https://nbeast19.github.io/ilm-madari/#falak)
 
-Select an imam to watch transmission links appear in stages, or a narrator to highlight teachers and students. Select a layer for a closer view. **Replay** repeats the animation. **Spread** zooms in. **List** and **Details** open only on request. Drag in 3D to rotate and pinch to zoom.
+Select **Ibn Abi Shayba** to watch chains form, then select a narrator to highlight teachers and students. Replay repeats the sequence. Switch to 3D and drag to rotate. The eight-step tour ends with an example chain. Paths may combine multiple reports. Check the individual sources.
 
-**O‘zbekcha.** Imomni tanlasangiz, kitoblaridagi aloqalar bosqichma-bosqich chiziladi. Roviyni bossangiz, ustoz va shogirdlari ajraladi. Qatlamni tanlang yoki **Yoyish** bilan yaqinlashtiring. **Takrorlash** animatsiyani qayta boshlaydi. **Ro‘yxat** va **Batafsil** alohida ochiladi.
+**O‘zbekcha** · Tarmoqda **Ibn Abu Shayba** ismini tanlang yoki 3889 raqamini izlang. Chiziqlar bosqichma-bosqich chiziladi. Roviyni tanlasangiz, ustoz va shogirdlari ajraladi. **Takrorlash** animatsiyani qayta boshlaydi. 3D rejimida tarmoqni aylantirish mumkin.
 
-**العربية.** اختر إمامًا لمشاهدة روابط كتبه بالتدريج، أو راويًا لتمييز شيوخه وتلاميذه. اضغط على الطبقة لتقريبها. «أعد الحركة» يكرّر العرض. لا تظهر القائمة والتفاصيل إلا عند طلبهما.
+**العربية** · اختر ابن أبي شيبة لمشاهدة أسانيد كتبه بالتدريج، أو اختر راويًا لتمييز شيوخه وتلاميذه. اضغط على «أعد الحركة» لتكرار العرض. تتيح الجولة استكشاف طبقات الرواة في ثماني خطوات.
 
-The 280,404 positions include repetitions. The 299,553 chains and the itineraries are study aids. Verify them before quoting. Search is local. Arabic texts stay in their original language. Data attribution and license details are in [MANBALAR.md](MANBALAR.md).
+The library contains 280,404 positions including repetitions. The 299,553 chains, study indexes and itineraries are learning aids. The separate reference shelf covers 10,056 entries. Read the commentary on each entry. Daily reading progress is local to the device. Commentary and recitation require a connection.
+
+Rendering and motion adapted from [Madarat](https://madarat.app/) by Muhammad Abu Abdullah with permission for this project. See [sources and usage terms](MANBALAR.md).

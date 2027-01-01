@@ -1,6 +1,6 @@
 'use strict'
 const transient=new Map()
-const chunks=new Set(atlas.keys)
+const chunks=new Set([...atlas.keys,...Array.from({length:51},(_,j)=>'crit'+j)])
 async function part(k){
  if(!chunks.has(k))throw Error('Unknown section')
  if(!transient.has(k)){
@@ -23,11 +23,14 @@ const legacyTitle=()=>t('Previous edition · Six books','Avvalgi nashr · Olti k
 const newLabel=()=>t('Madarat edition','Madarat nashri','نسخة مدارات')
 function collectionsPage(){
  main.innerHTML=`${back('bosh',homeTitle())}<div class="netTitle"><h1>${libraryTitle()}</h1><div class="atlasLinks"><a href="#imom">${imamTitle()}</a><a href="#safar">${journeyTitle()}</a><a href="#tarmoq">${webTitle()}</a></div></div>
+ <div class="pills"><a href="#kitob/0/${Math.floor(Math.random()*atlas.b[0][4])}">${t('Random hadith','Tasodifiy hadis','حديث عشوائي')}</a><button id="shareBook">${t('Share','Ulashish','شارك')}</button></div>
+ ${studyLinks(false)}${Orbit.html('hadith','')}
  <div class="shelfTop"><div><strong>${fmt(atlas.total)}</strong> ${t('entries in 37 books','o‘rin, 37 kitob','موضعًا في ٣٧ كتابًا')}<p>${t('The network covers 36 books. Bulugh al-Maram is published without chains in this edition.','Tarmoqda 36 kitob bor. Bu nashrda «Bulug‘ul marom» sanadsiz berilgan.','تغطي الشبكة ٣٦ كتابًا. بلوغ المرام هنا بلا أسانيد.')}</p></div><a class="action" href="#izlash/atlas">${icon('search')} ${searchTitle()}</a></div>
  ${searchBox(t('Book or author','Kitob yoki muallif','الكتاب أو المؤلف'))}
  <div class="grid" id="list"></div>
  ${link('avval',legacyTitle(),'Hadith API')}<p>${warning()} ${madLink('lib','Madarat')} · CC BY-NC-SA 4.0</p>`
- const list=()=>{$('#list').innerHTML=atlas.b.map((b,i)=>{
+ $('#shareBook').onclick=async()=>{const url='https://nbeast19.github.io/ilm-madari/#hadis';try{if(navigator.share)await navigator.share({title:'Ilm madari',url});else{await navigator.clipboard.writeText(url);toast(t('Link copied','Havola nusxalandi','تم نسخ الرابط'))}}catch(e){if(e.name!=='AbortError')toast(url)}}
+ Orbit.hero(main);const list=()=>{$('#list').innerHTML=atlas.b.map((b,i)=>{
  const j=b[5],name=j>=0?titleA(j):t('Ibn Hajar','Ibn Hajar','ابن حجر')
  if(!norm(b.slice(1,4).concat(name,atlas.a[j]?.slice(3)||[]).join(' ')).includes(norm($('#q').value)))return ''
  return `<a class="row collection" href="#kitob/${i}"><b class="index">${fmt(i+1)}</b><span>${titleB(i)}<small>${name} · ${fmt(b[4])}</small></span>${icon('next')}</a>`
@@ -40,7 +43,7 @@ const noName=()=>t('Unresolved','Aniqlanmagan','غير محسوم')
 function chainsUI(paths){
  if(!paths.length)return ''
  const name=v=>typeof v==='string'?`<bdi>${esc(v)}</bdi>`:v>0&&nodeIndex.has(v)?`<a href="#tarmoq/${v}">${esc(actor(v))}</a>`:`<span>${noName()}${v<0?' · '+esc(actor(-v))+' ?':''}</span>`
- return `<details class="chain"><summary>${t('Transmission chains','Sanadlar','الأسانيد')} · ${fmt(paths.length)}</summary><small>${t('From earlier narrators to later ones. Uncertain names are marked.','Oldingi roviyning ismi avval keladi. Noaniq ismlarga belgi qo‘yilgan.','من المتقدم إلى المتأخر. الأسماء غير المحسومة مميزة.')}</small>${paths.map(ps=>`<ol>${ps.map(group=>`<li>${typeof group[0]==='string'?noName()+' · '+esc(group[0]):group.map(name).join(' / ')}</li>`).join('')}</ol>`).join('')}</details>`
+ return `<details class="chain" data-paths="${esc(JSON.stringify(paths))}"><summary>${t('Transmission chains','Sanadlar','الأسانيد')} · ${fmt(paths.length)}</summary><div class="chainMap"></div><small>${t('From earlier narrators to later ones. Uncertain names are marked.','Oldingi roviyning ismi avval keladi. Noaniq ismlarga belgi qo‘yilgan.','من المتقدم إلى المتأخر. الأسماء غير المحسومة مميزة.')}</small>${paths.map(ps=>`<ol>${ps.map(group=>`<li>${typeof group[0]==='string'?noName()+' · '+esc(group[0]):group.map(name).join(' / ')}</li>`).join('')}</ol>`).join('')}</details>`
 }
 function rowUI(i,pos,row,withPath=true){
  const [no,txt,paths,page,off,head]=row

@@ -1,7 +1,7 @@
 'use strict'
 let deferredInstall
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
-const offlineList=['quran','words','similar','qiraat','tajweed','network2','travel','bukhari','abudawud','muslim','tirmidhi','ibnmajah','nasai',...ilmData.atlas.keys].map(k=>'data/'+k+'.js')
+const offlineList=['quran','words','similar','qiraat','tajweed','network2','motion','earth','wind','study2','travel','bukhari','abudawud','muslim','tirmidhi','ibnmajah','nasai',...Array.from({length:51},(_,j)=>'crit'+j),...ilmData.atlas.keys].map(k=>'data/'+k+'.js')
 let syncing=false, completed=0
 if('serviceWorker' in navigator && location.protocol!=='file:'){
  const oldWorker=!!navigator.serviceWorker.controller

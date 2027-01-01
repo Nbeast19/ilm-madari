@@ -46,7 +46,7 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps:true)
         } else {
-            DispatchQueue.main.asyncAfter(deadline:.now()+35) { print("Smoke test timeout");exit(2) }
+            DispatchQueue.main.asyncAfter(deadline:.now()+65) { print("Smoke test timeout");exit(2) }
         }
         web.loadFileURL(root.appendingPathComponent("index.html"), allowingReadAccessTo:root)
     }
@@ -100,7 +100,7 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         guard testing else{return}
         let check = """
         async function waitFor(s) {
-          for(let i=0;i<280;i++){if(document.querySelector(s))return;await new Promise(r=>setTimeout(r,25))}
+          for(const start=Date.now();Date.now()-start<10000;){if(document.querySelector(s))return;await new Promise(r=>setTimeout(r,25))}
           throw Error(s+' '+document.body.innerText.slice(0,110))
         }
         await waitFor('.planet')
@@ -108,6 +108,9 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         document.querySelector('[data-lang=uz]').click()
         location.hash='tarmoq'
         await waitFor('#web')
+        await waitFor('#tour')
+        document.querySelector('#tour').click()
+        await waitFor('#nextBand')
         const n=document.querySelector('#caption').innerText
         location.hash='tarmoq/3320'
         await waitFor('#profile')
@@ -121,8 +124,19 @@ final class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         if(document.querySelectorAll('#authorList a').length!==27)throw Error('Imams')
         location.hash='safar/484'
         await waitFor('#citycard')
+        await waitFor('#j-c')
         location.hash='kitob/6/14'
         await waitFor('.chain')
+        document.querySelector('.chain').open=true
+        await waitFor('.chainMap .nd')
+        location.hash='read/review'
+        await waitFor('#supp article')
+        location.hash='read/quiz'
+        await waitFor('[data-answer]')
+        location.hash='joy'
+        await waitFor('#globe canvas')
+        location.hash='davr'
+        await waitFor('#chron canvas')
         location.hash='izlash/smart/namoz'
         await waitFor('#found article')
         location.hash='quron/2/255'

@@ -19,7 +19,7 @@ xcrun swiftc -O -target "$(uname -m)-apple-macosx13.0" mac/main.swift -o "$app/C
 cp mac/Info.plist "$app/Contents/"
 cp mac/Ilm.icns "$res/"
 export COPYFILE_DISABLE=1
-for item in index.html Tarmoq.html app.js install.js art.js extras.js network.js explore.js travel.js explore.css library.js style.css manifest.webmanifest belgi.svg mushaf.svg data fonts space icons lessons MANBALAR.md; do
+for item in index.html Tarmoq.html app.js sky.js tools.js install.js art.js extras.js network.js explore.js travel.js explore.css library.js style.css manifest.webmanifest belgi.svg mushaf.svg data fonts space icons lessons MANBALAR.md; do
  /usr/bin/ditto --norsrc --noextattr "$item" "$res/Library/$item"
 done
 /usr/bin/codesign --force --sign - --timestamp=none "$app"

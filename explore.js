@@ -90,6 +90,6 @@ function attachLens(v,cv,choose,paint,details){
  }
  const key=e=>{if(e.key==='Escape'&&!pane.hidden){e.preventDefault();backLens()}}
  document.addEventListener('keydown',key)
- $('#lines').onclick=e=>{v.lines=v.lines===false;e.currentTarget.ariaPressed=String(v.lines);paint()}
+ if($('#lines'))$('#lines').onclick=e=>{v.lines=v.lines===false;e.currentTarget.ariaPressed=String(v.lines);paint()}
  return {cluster,hide,focus:i=>show({i}),restore:()=>{if(stack.length)show(stack.at(-1),false)},dispose:()=>document.removeEventListener('keydown',key)}
 }
