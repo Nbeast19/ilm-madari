@@ -12,7 +12,8 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
  if(!document.activeElement?.matches('input,textarea'))location.reload()
  else document.activeElement.addEventListener('blur',()=>location.reload(),{once:true})
  })
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}))
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready)
+  .then(reg=>reg.active?.postMessage('offline-start')).catch(()=>{})
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e})
 window.addEventListener('appinstalled',()=>{deferredInstall=null;document.querySelector('#store')?.close()})

@@ -90,6 +90,7 @@ const cache={}
 function data(k){
  if(!/^(quran|earth|wind|study2|motion|network2|travel|words|similar|tajweed|qiraat|bukhari|muslim|tirmidhi|nasai|abudawud|ibnmajah)$/.test(k))return Promise.reject(new Error('Invalid dataset'))
  if(ilmData[k])return Promise.resolve(ilmData[k])
+ if(graphLoad.uses(k))return graphLoad.load(k).then(v=>ilmData[k]=v)
  return cache[k]??=new Promise((ok,bad)=>{
  const el=document.createElement('script')
  el.src='data/'+k+'.js'
@@ -237,12 +238,23 @@ main.addEventListener('input',e=>{
  if(e.target.value.trim())state.notes[id]=e.target.value;else delete state.notes[id]
  save()
 })
+function loadingNetwork(run){
+ main.innerHTML='<section class="load-network" role="status">'+loadingMark+'<h1>'+webTitle()+'</h1><p>'+t('Loading the narrator network…','Roviylar tarmog‘i ochilmoqda…','جارٍ تحميل شبكة الرواة…')+'</p><div dir="ltr"><progress id="graph-progress" aria-label="'+webTitle()+'" max="100" value="0"></progress><output>0%</output></div><div hidden id="slow"><button id="restart"></button></div></section>'
+ graphLoad.progress()
+ const restart=$('#restart')
+ restart.textContent=t('Retry','Qayta urinish','أعد المحاولة')
+ restart.onclick=()=>{restart.disabled=true;graphLoad.retry()}
+ const timeout=setTimeout(()=>{if(version===run&&restart.isConnected)restart.parentNode.hidden=false},5000)
+ cleanup=()=>clearTimeout(timeout)
+}
 async function route(keep=false){
  const run=++version
  cleanup();cleanup=()=>{};$('#toast').hidden=true
  const [raw,i,n]=location.hash.slice(1).split('/'),type=raw||'bosh'
  header(type);main.dataset.route=type;main.className='wrap '+(type==='tarmoq'?'network':type==='bosh'?'landing':'')
- main.innerHTML='<p>'+t('Loading…','Ochilmoqda…','جارٍ التحميل…')+'</p>';if(!keep)scrollTo(0,0)
+ if(type==='tarmoq')loadingNetwork(run)
+ else main.innerHTML='<p>'+t('Loading…','Ochilmoqda…','جارٍ التحميل…')+'</p>'
+ if(!keep)scrollTo(0,0)
  try{
  if(type==='quron'&&Number.isInteger(+i)&&suras[Number(i)-1])await reader(true,Number(i),n,run)
  else if(type==='hadis'&&Number.isInteger(+i)&&books[Number(i)])await reader(false,Number(i),n,run)
@@ -253,7 +265,7 @@ async function route(keep=false){
  else if(type==='safar')await journeys(i,n,run)
  else if(type==='kitob')await volume(i,n,run)
  else if(type==='izlash')await (books.some(b=>b[0]===i)?search:queryAtlas)(i||'all',decodeURIComponent(n||''),run)
- else if(['tarmoq','top','path','roviy'].includes(type)){await Promise.all([prepareGraph(),data('motion')]);if(run===version){view=newView();if(type==='tarmoq'){originalMap(i,keep);if(n==='profile')$('#profile')?.click()}else drawCards(type)}}
+ else if(['tarmoq','top','path','roviy'].includes(type)){await Promise.all([prepareGraph(),data('motion')]);if(run===version){view=newView();if(type==='tarmoq'){cleanup();originalMap(i,keep);if(n==='profile')$('#profile')?.click()}else drawCards(type)}}
  else if(type==='falak'){main.innerHTML=back('bosh',homeTitle())+sky()+studyLinks(true)+Orbit.html('quran','');Orbit.hero(main)}
  else if(type==='read')await moreStudy(i,n,run)
  else if(type==='tool')await study(i,run)
@@ -262,7 +274,7 @@ async function route(keep=false){
  else if(type==='daftar')notebook()
  else if(type==='manba')info()
  else home()
- }catch(err){console.error(err);if(run===version){main.innerHTML=back('bosh',homeTitle())+'<p>'+t('This section is unavailable. Reconnect and try again.','Bo‘lim ochilmadi. Internetga ulanib qayta urining.','تعذّر فتح الصفحة. اتصل بالإنترنت وحاول مرة أخرى.')+'</p>';console.error(err);const retry=document.createElement('button');retry.textContent=t('Retry','Qayta urinish','أعد المحاولة');retry.onclick=()=>route();main.append(retry)}}
+ }catch(err){if(run===version){main.innerHTML=back('bosh',homeTitle())+'<p>'+t('This section is unavailable. Reconnect and try again.','Bo‘lim ochilmadi. Internetga ulanib qayta urining.','تعذّر فتح الصفحة. اتصل بالإنترنت وحاول مرة أخرى.')+'</p>';console.error(err);const retry=document.createElement('button');retry.textContent=t('Retry','Qayta urinish','أعد المحاولة');retry.onclick=()=>route();main.append(retry)}}
 }
 window.addEventListener('hashchange',()=>route())
 window.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.matches('input,textarea,select')){e.preventDefault();if($('#homeQuery'))$('#homeQuery').focus();else{location.hash='izlash';$('#q')?.focus()}}})

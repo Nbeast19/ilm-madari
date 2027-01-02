@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ef">
+<title>Ilm madari</title>
+<meta name="description" content="Read the Quran, explore 37 Hadith collections and follow 12,841 narrators. English, Uzbek and Arabic.">
+<meta property="og:title" content="Ilm madari · The Quran and Hadith">
+<meta property="og:description" content="Seven planets. 37 Hadith collections. One library.">
+<meta property="og:image" content="https://nbeast19.github.io/ilm-madari/promo/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="Ilm madari">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="belgi.svg">
+<meta name="ilm-release" content="2.1.1">
+<style>
+body{margin:0;background:#f7f5ef;font:16px system-ui,sans-serif}
+#startup,.load-network{margin:10vh auto 2rem;max-width:410px;padding:28px;text-align:center}
+#startup strong,.load-network h1{display:block;margin:12px 0;font:700 26px Georgia,serif}
+.load-network{grid-column:1/-1;width:100%;align-self:start}
+.load-network svg,#startup svg{width:78px;height:78px;display:block;margin:auto}
+.load-network progress{width:min(77%,260px);height:9px;accent-color:#278976}
+.load-network output{font-variant-numeric:tabular-nums;font-size:14px;margin-inline-start:10px}
+#startup a,.load-network a{display:inline-block;text-decoration:underline;text-underline-offset:4px;padding:12px}
+@media(prefers-reduced-motion:no-preference){.load-network svg,#startup svg{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap top" id="top"></div></header>
+<main id="main" class="wrap">
+<div id="startup" role="status">
+<svg id="loading-mark" viewBox="0 0 80 80" aria-hidden="true" fill="none"><g stroke="#669d96" stroke-width="1.3"><circle cx="40" cy="40" r="35"/><circle cx="40" cy="40" r="24"/><circle cx="40" cy="40" r="13"/></g><circle cx="40" cy="40" r="6" fill="#cf953d"/><circle cx="75" cy="40" r="4" fill="#337e71"/><circle cx="23" cy="23" r="3.5" fill="#9570cb"/><circle cx="40" cy="53" r="3" fill="#337e71"/></svg>
+<strong>Ilm madari</strong><span id="boot-text">Loading…</span>
+<div id="boot-help" hidden><a id="boot-retry" href="">Reload</a></div>
+</div>
+</main>
+<footer class="wrap" id="foot"></footer>
+<div role="status" id="toast" hidden></div>
+<noscript>Enable JavaScript · JavaScript’ni yoqing · فعّل جافاسكربت</noscript>
+<script>
+const loadingMark=document.getElementById('loading-mark').outerHTML
+;(function(){
+ let choice
+ try{choice=JSON.parse(localStorage.getItem('ilm.1'))?.lang}catch{}
+ const text={en:['Loading…','Reload page'],uz:['Ochilmoqda…','Qayta ochish'],ar:['جارٍ التحميل…','إعادة التحميل']}[choice]||['Loading…','Reload page']
+ document.getElementById('boot-text').textContent=text[0]
+ const link=document.getElementById('boot-retry')
+ link.href=location.href;link.textContent=text[1]
+ link.onclick=e=>{e.preventDefault();location.reload()}
+ function help(){const el=document.getElementById('boot-help');if(el)el.hidden=false}
+ window.addEventListener('error',help,{once:true})
+ window.addEventListener('unhandledrejection',help,{once:true})
+ setTimeout(help,5500)
+})()
+</script>
+<!-- inline graph-load.js -->
+<!-- inline style.css -->
+<!-- inline explore.css -->
+<!-- inline data/catalog.js -->
+<!-- inline data/names.js -->
+<!-- inline data/notes.js -->
+<!-- inline art.js -->
+<!-- inline data/atlas.js -->
+<!-- inline explore.js -->
+<!-- inline travel.js -->
+<!-- inline library.js -->
+<!-- inline network.js -->
+<!-- inline extras.js -->
+<!-- inline install.js -->
+<!-- inline sky.js -->
+<!-- inline tools.js -->
+<!-- inline app.js -->
+</body></html>
